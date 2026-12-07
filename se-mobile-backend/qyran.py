@@ -17,7 +17,8 @@ Qyran AI — отдельное приложение: модель предск�
   листки и меню столовой приходили бы в Qyran, а тревоги — в SE-mobile.
 
 Пользоваться Qyran могут сотрудники из QYRAN_USERS (табельные через запятую)
-и начальники по должности — механикам участков их вписывают в QYRAN_USERS.
+начальники по должности и администратор системы; механиков участков
+вписывают в QYRAN_USERS.
 
 В пуше — только повод («Комплектовка: риск отказа»), он проходит через
 Google. Вероятность, признаки и прочие подробности — в GET /api/qyran/alerts,
@@ -84,14 +85,15 @@ def _env_ids(name):
 
 
 def may_use(employee, core):
-    """Пускать ли в Qyran: список QYRAN_USERS или начальник."""
+    """Пускать ли в Qyran: список QYRAN_USERS, начальник или администратор."""
     if employee is None:
         return False
     eid = str(employee.employee_id)
     allowed = _env_ids('QYRAN_USERS')
     if eid in allowed or (eid.lstrip('0') or '0') in allowed:
         return True
-    return bool(core._is_manager_employee(employee))
+    return bool(core._is_manager_employee(employee)
+                or core._is_system_admin(employee.job_title))
 
 
 def _sections_of(device):
