@@ -4630,6 +4630,25 @@ def register_routes(app):
                  for i in menu.items]
         return jsonify({'message': 'Success', 'date': date_str, 'items': items})
 
+    @app.route('/api/menu/days', methods=['GET'])
+    @require_auth
+    def get_menu_days():
+        """Дни, на которые меню выложено: вкладка «Меню» листает только их,
+        а не пустые выходные. Берём два месяца назад и всё, что выложено
+        вперёд — дальше назад меню никто не листает.
+
+        Гостю (demo.py) `all`: ему в любой день показывается последнее
+        выложенное меню, так что пустых дней у него нет."""
+        if demo.is_demo(getattr(g, 'employee', None)):
+            return jsonify({'message': 'Success', 'all': True, 'dates': []})
+        since = _plant_today() - timedelta(days=62)
+        rows = (MenuDate.query
+                .filter(MenuDate.date >= since, MenuDate.items.any())
+                .order_by(MenuDate.date)
+                .all())
+        return jsonify({'message': 'Success', 'all': False,
+                        'dates': [m.date.isoformat() for m in rows]})
+
     @app.route('/api/menu', methods=['POST'])
     @require_auth
     def save_menu():
