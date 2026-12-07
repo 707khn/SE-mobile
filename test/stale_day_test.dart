@@ -23,9 +23,18 @@ void main() {
       .format(DateTime.now().subtract(Duration(days: back)));
 
   /// На запрос за вчера сервер отвечает с задержкой, на остальные — сразу.
-  FakeServer server(Map<String, dynamic> Function(String date) answer) =>
+  /// Меню выложено на дни [menuDays] (сколько дней назад).
+  FakeServer server(Map<String, dynamic> Function(String date) answer,
+          {List<int> menuDays = const [0, 1, 2]}) =>
       FakeServer.routed(
         (method, url, body) {
+          if (url.path.endsWith('/api/menu/days')) {
+            return (200, jsonEncode({
+              'message': 'Success',
+              'all': false,
+              'dates': [for (final b in menuDays.reversed) day(b)],
+            }));
+          }
           final date = url.queryParameters['date'] ?? '';
           return (200, jsonEncode(answer(date)));
         },
@@ -77,5 +86,56 @@ void main() {
             }));
     expect(find.text('Суп ${day(2)}'), findsOneWidget);
     expect(find.text('Суп ${day(1)}'), findsNothing);
+  });
+
+  testWidgets('меню: стрелка перескакивает дни без меню', (tester) async {
+    await tester.runAsync(Lang.initDates);
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    final fake = server(
+        (date) => {
+              'message': 'Success',
+              'items': [
+                {'category': 'Первые блюда', 'name': 'Суп $date', 'price': 900.0},
+              ],
+            },
+        menuDays: [0, 3]);
+    await HttpOverrides.runWithHttpOverrides(() async {
+      await tester.pumpWidget(GetMaterialApp(
+        translations: LocaleString(),
+        locale: const Locale('ru'),
+        home: const MenuScreen(),
+      ));
+      await settle(tester);
+      expect(find.text('Суп ${day(0)}'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await settle(tester);
+    }, fake);
+    expect(find.text('Суп ${day(3)}'), findsOneWidget);
+  });
+
+  testWidgets('меню: администратор листает и пустые дни', (tester) async {
+    await tester.runAsync(Lang.initDates);
+    SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
+    final fake = server(
+        (date) => {
+              'message': 'Success',
+              'items': [
+                {'category': 'Первые блюда', 'name': 'Суп $date', 'price': 900.0},
+              ],
+            },
+        menuDays: [0, 3]);
+    await HttpOverrides.runWithHttpOverrides(() async {
+      await tester.pumpWidget(GetMaterialApp(
+        translations: LocaleString(),
+        locale: const Locale('ru'),
+        home: const MenuScreen(job: 'Администратор системы'),
+      ));
+      await settle(tester);
+      await tester.tap(find.byIcon(Icons.chevron_left));
+      await settle(tester);
+    }, fake);
+    expect(find.text('Суп ${day(1)}'), findsOneWidget);
   });
 }

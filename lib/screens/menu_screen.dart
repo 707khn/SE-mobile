@@ -39,6 +39,18 @@ class _MenuScreenState extends State<MenuScreen> {
   List<dynamic> _items = [];
   DateTime? _cachedAt;
 
+  /// Дни, на которые меню выложено. Null — не знаем (нет связи и нет
+  /// сохранённого): тогда листаем все дни подряд, как раньше.
+  MenuDays? _days;
+
+  /// Сотрудник листает только дни с меню; администратор системы видит все
+  /// дни — ему пустой день нужен, чтобы заметить, что меню не выложено.
+  bool get _onlyMenuDays =>
+      !isSystemAdmin(widget.job) && _days != null && !_days!.all;
+
+  /// Меню не выложено ни на один день — показываем пустой экран без дат.
+  bool get _noMenuDays => _onlyMenuDays && _days!.dates.isEmpty;
+
   /// Номер последней загрузки. Стрелки работают и пока день грузится, и в
   /// столовой, где связь то есть, то нет, ответ за среду мог прийти позже
   /// ответа за четверг — и под «четвергом» стояло меню среды.
@@ -47,7 +59,74 @@ class _MenuScreenState extends State<MenuScreen> {
   @override
   void initState() {
     super.initState();
+    _reload(pickToday: true);
+  }
+
+  static DateTime _dayOf(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  bool _hasMenu(DateTime d) {
+    final day = _dayOf(d);
+    return _days!.dates.contains(day);
+  }
+
+  /// Ближайший к сегодня день с меню: сегодня, иначе ближайший следующий,
+  /// иначе последний прошедший.
+  DateTime? _nearestMenuDay() {
+    final dates = _days!.dates;
+    if (dates.isEmpty) return null;
+    final today = _dayOf(DateTime.now());
+    for (final d in dates) {
+      if (!d.isBefore(today)) return d;
+    }
+    return dates.last;
+  }
+
+  DateTime? _menuDayFrom(DateTime from, int direction) {
+    final day = _dayOf(from);
+    final dates = _days!.dates;
+    if (direction < 0) {
+      for (final d in dates.reversed) {
+        if (d.isBefore(day)) return d;
+      }
+    } else {
+      for (final d in dates) {
+        if (d.isAfter(day)) return d;
+      }
+    }
+    return null;
+  }
+
+  bool _canStep(int direction) =>
+      !_onlyMenuDays || _menuDayFrom(_selectedDate, direction) != null;
+
+  void _step(int direction) {
+    final DateTime? next = _onlyMenuDays
+        ? _menuDayFrom(_selectedDate, direction)
+        : _selectedDate.add(Duration(days: direction));
+    if (next == null) return;
+    setState(() => _selectedDate = next);
     _loadMenu();
+  }
+
+  /// Заново спрашивает, на какие дни есть меню, и грузит выбранный день.
+  /// Если выбранный день оказался пустым (или экран только открылся с
+  /// пустым сегодня) — переходит на ближайший день с меню.
+  Future<void> _reload({bool pickToday = false}) async {
+    final seq = ++_loadSeq;
+    setState(() { _loading = true; _error = false; });
+    final days = await getMenuDays();
+    if (!mounted || seq != _loadSeq) return;
+    _days = days;
+    if (_onlyMenuDays) {
+      final keep = !pickToday && _hasMenu(_selectedDate);
+      final pick = keep ? _selectedDate : _nearestMenuDay();
+      if (pick == null) {
+        setState(() { _loading = false; _items = []; _cachedAt = null; });
+        return;
+      }
+      _selectedDate = pick;
+    }
+    await _loadMenu();
   }
 
   Future<void> _loadMenu() async {
@@ -108,7 +187,7 @@ class _MenuScreenState extends State<MenuScreen> {
               ),
         title: BigText(content: 'canteen_menu'.tr, color: Colors.white),
         actions: [
-          if (!_isToday)
+          if (!_isToday && (!_onlyMenuDays || _hasMenu(DateTime.now())))
             IconButton(
               icon: const Icon(Icons.today),
               tooltip: 'today'.tr,
@@ -123,32 +202,36 @@ class _MenuScreenState extends State<MenuScreen> {
               tooltip: 'menu_edit_title'.tr,
               onPressed: () async {
                 await Get.to(() => MenuEditScreen(initialDate: _selectedDate));
-                _loadMenu();
+                _reload();
               },
             ),
         ],
       ),
       body: RefreshIndicator(
         color: context.accentColor,
-        onRefresh: _loadMenu,
+        onRefresh: _reload,
         child: DaySwipeDetector(
           date: _selectedDate,
-          enabled: !_loading,
+          enabled: !_loading && !_noMenuDays,
           onChanged: (d) {
             setState(() => _selectedDate = d);
             _loadMenu();
           },
+          onStep: _step,
           child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(child: OfflineNotice(at: _cachedAt, onRetry: _loadMenu)),
-            SliverToBoxAdapter(child: _buildDateNavigation()),
+            if (!_noMenuDays)
+              SliverToBoxAdapter(child: _buildDateNavigation()),
             if (_loading)
               const SliverToBoxAdapter(child: SkeletonList(rows: 5))
             else if (_error)
               SliverFillRemaining(child: _buildError())
+            else if (_noMenuDays)
+              SliverFillRemaining(child: _buildEmpty('no_menu_yet'))
             else if (_items.isEmpty)
-              SliverFillRemaining(child: _buildEmpty())
+              SliverFillRemaining(child: _buildEmpty('no_menu_today'))
             else
               _buildMenuList(),
           ],
@@ -159,23 +242,32 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Widget _buildDateNavigation() {
+    final only = _onlyMenuDays;
     return DayNavigator(
       date: _selectedDate,
       onChanged: (d) {
         setState(() => _selectedDate = d);
         _loadMenu();
       },
+      onStep: _step,
+      canGoBack: _canStep(-1),
+      canGoForward: _canStep(1),
+      // Календарь не даёт выбрать пустой день. Границы — первый и последний
+      // день с меню: иначе календарь открывается на месяцах без единого дня.
+      selectableDay: only ? _hasMenu : null,
+      firstDate: only ? _days!.dates.first : null,
+      lastDate: only ? _days!.dates.last : null,
     );
   }
 
-  Widget _buildEmpty() {
+  Widget _buildEmpty(String message) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.restaurant, size: 72, color: context.hairlineColor),
           SizedBox(height: Dimensions.height30 / 2),
-          BigText(content: 'no_menu_today'.tr, color: context.mutedColor),
+          BigText(content: message.tr, color: context.mutedColor),
         ],
       ),
     );

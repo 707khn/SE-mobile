@@ -527,6 +527,29 @@ def test_menu_delete(client):
     assert r2.get_json()['items'] == []
 
 
+def test_menu_days_lists_only_days_with_menu(client):
+    from datetime import date, timedelta
+    today = date.today()
+    full = (today + timedelta(days=1)).isoformat()
+    emptied = (today + timedelta(days=2)).isoformat()
+    old = (today - timedelta(days=200)).isoformat()
+    for d in (full, emptied, old):
+        _post(client, '/api/menu', {'date': d, 'items': _MENU_ITEMS},
+              headers=_as_admin(client))
+    # День, у которого блюда стёрли, но запись дня осталась, — тоже пустой.
+    _post(client, '/api/menu', {'date': emptied, 'items': []},
+          headers=_as_admin(client))
+    r = client.get('/api/menu/days')
+    assert r.status_code == 200
+    body = r.get_json()
+    assert body['message'] == 'Success'
+    assert body['all'] is False
+    assert full in body['dates']
+    assert emptied not in body['dates']
+    assert old not in body['dates']
+    assert body['dates'] == sorted(body['dates'])
+
+
 def test_menu_default_date(client):
     r = client.get('/api/menu')
     assert r.status_code == 200

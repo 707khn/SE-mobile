@@ -73,3 +73,52 @@ Future<Map<String, dynamic>> _cachedMenu(String date, LoadProblem problem,
   if (saved != null) return saved;
   return {'message': 'Failure', 'items': [], problemKey: problem.name};
 }
+
+/// Дни, на которые меню выложено, — по ним листает вкладка «Меню».
+///
+/// Null — список получить не удалось и сохранённого нет: тогда экран листает
+/// все дни подряд, как раньше, а не прячет меню, которое на самом деле есть.
+/// Пустой набор с `all` — гость (demo.py): ему показывают меню в любой день.
+Future<MenuDays?> getMenuDays() async {
+  // Не «menu_…»: под этим префиксом лежат дни меню, и trim('menu_')
+  // считал бы этот список одним из них.
+  const key = 'menudays';
+  try {
+    final response = await http
+        .get(
+          Uri.parse('${AppValues.baseUrl}/api/menu/days'),
+          headers: await authHeaders(),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (await handledUnauthorized(response)) return null;
+    if (response.statusCode == 200) {
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      if (body['message'] == 'Success') {
+        await OfflineCache.save(key, body);
+        return MenuDays.fromJson(body);
+      }
+    }
+  } catch (_) {}
+  final saved = await OfflineCache.read(key);
+  return saved == null ? null : MenuDays.fromJson(saved);
+}
+
+class MenuDays {
+  MenuDays({required this.all, required this.dates});
+
+  /// Меню есть в любой день — ничего не прятать.
+  final bool all;
+
+  /// Дни с меню, по возрастанию, без времени.
+  final List<DateTime> dates;
+
+  factory MenuDays.fromJson(Map<String, dynamic> json) {
+    final dates = <DateTime>[];
+    for (final raw in (json['dates'] as List<dynamic>? ?? const [])) {
+      final d = DateTime.tryParse(raw.toString());
+      if (d != null) dates.add(DateTime(d.year, d.month, d.day));
+    }
+    dates.sort();
+    return MenuDays(all: json['all'] == true, dates: dates);
+  }
+}

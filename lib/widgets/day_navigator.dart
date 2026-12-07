@@ -18,10 +18,26 @@ class DayNavigator extends StatelessWidget {
     required this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.onStep,
+    this.canGoBack = true,
+    this.canGoForward = true,
+    this.selectableDay,
   }) : super(key: key);
 
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
+
+  /// Своя стрелка вместо «± один день»: −1 назад, +1 вперёд. Нужна экрану,
+  /// который листает не все дни подряд, а только некоторые (меню — только
+  /// дни, на которые оно выложено).
+  final ValueChanged<int>? onStep;
+
+  /// Стрелка в эту сторону гаснет, когда листать туда некуда.
+  final bool canGoBack;
+  final bool canGoForward;
+
+  /// Какие дни можно выбрать в календаре. Null — любые.
+  final SelectableDayPredicate? selectableDay;
 
   /// Bounds for the picker. Defaults to two years around today.
   final DateTime? firstDate;
@@ -51,6 +67,7 @@ class DayNavigator extends StatelessWidget {
       initialDate: date,
       firstDate: firstDate ?? DateTime(now.year - 2),
       lastDate: lastDate ?? DateTime(now.year + 2),
+      selectableDayPredicate: selectableDay,
       locale: const Locale('ru'),
     );
     if (selected != null) onChanged(selected);
@@ -58,6 +75,10 @@ class DayNavigator extends StatelessWidget {
 
   void _step(int days) {
     HapticFeedback.selectionClick();
+    if (onStep != null) {
+      onStep!(days);
+      return;
+    }
     onChanged(date.add(Duration(days: days)));
   }
 
@@ -74,7 +95,8 @@ class DayNavigator extends StatelessWidget {
         children: [
           IconButton(
             icon: const Icon(Icons.chevron_left, color: Colors.white, size: 30),
-            onPressed: () => _step(-1),
+            disabledColor: Colors.white24,
+            onPressed: canGoBack ? () => _step(-1) : null,
           ),
           Expanded(
             child: InkWell(
@@ -107,7 +129,8 @@ class DayNavigator extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.chevron_right, color: Colors.white, size: 30),
-            onPressed: () => _step(1),
+            disabledColor: Colors.white24,
+            onPressed: canGoForward ? () => _step(1) : null,
           ),
         ],
       ),
@@ -124,12 +147,24 @@ class DaySwipeDetector extends StatelessWidget {
     required this.onChanged,
     required this.date,
     this.enabled = true,
+    this.onStep,
   }) : super(key: key);
 
   final Widget child;
   final DateTime date;
   final ValueChanged<DateTime> onChanged;
   final bool enabled;
+
+  /// Как [DayNavigator.onStep]: своё «назад/вперёд» вместо ± одного дня.
+  final ValueChanged<int>? onStep;
+
+  void _step(int days) {
+    if (onStep != null) {
+      onStep!(days);
+    } else {
+      onChanged(date.add(Duration(days: days)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -139,9 +174,9 @@ class DaySwipeDetector extends StatelessWidget {
           : (details) {
               final velocity = details.primaryVelocity ?? 0;
               if (velocity > 250) {
-                onChanged(date.subtract(const Duration(days: 1)));
+                _step(-1);
               } else if (velocity < -250) {
-                onChanged(date.add(const Duration(days: 1)));
+                _step(1);
               }
             },
       child: child,

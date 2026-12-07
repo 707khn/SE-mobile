@@ -125,6 +125,9 @@ def test_every_section_has_something_to_show(app, client, guest, yesterday_menu)
     assert home['menu']['dishes'] == ['Борщ', 'Плов', 'Компот']
     menu = client.get('/api/menu', headers=h).get_json()
     assert [i['name'] for i in menu['items']] == ['Борщ', 'Плов', 'Компот']
+    # Пустых дней у гостя нет — приложение не прячет ему ни одного.
+    days = client.get('/api/menu/days', headers=h).get_json()
+    assert days['all'] is True
 
     periods = client.post('/payslip/periods', json={'key_suffix': demo.GUEST_ID},
                           headers=h).get_json()['periods']
