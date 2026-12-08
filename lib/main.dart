@@ -133,8 +133,8 @@ class MyApp extends StatelessWidget {
       title: 'SE-mobile',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      // Пока человек не выбрал сам — в браузере светлая, на телефоне и
-      // компьютере как в системе (см. ThemePref); выбор — в «Настройках».
+      // Пока человек не выбрал сам — светлая везде (см. ThemePref); выбор —
+      // в «Настройках».
       themeMode: ThemePref.read(prefs),
       // Мышью на компьютере страницы можно и перетаскивать, как пальцем.
       scrollBehavior: isDesktop ? const DesktopScrollBehavior() : null,
