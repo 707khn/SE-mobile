@@ -17,6 +17,7 @@ import 'package:se_mobile/utils/desktop.dart';
 import 'package:se_mobile/utils/localization.dart';
 import 'package:se_mobile/utils/open_external.dart';
 import 'package:se_mobile/utils/secure_storage_helper.dart';
+import 'package:se_mobile/utils/section_access.dart';
 import 'package:se_mobile/utils/shell_tab.dart';
 import 'package:se_mobile/widgets/app_drawer.dart';
 import 'package:se_mobile/widgets/desktop_layout.dart';
@@ -250,6 +251,12 @@ void main() {
         size: const Size(500, 900));
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
+    // Инженер не из ОИТиС и ОБиНУ: «Отпуска» на панели нет.
+    final bar = find.byType(NavigationBar);
+    expect(find.descendant(of: bar, matching: find.text('Отпуск')),
+        findsNothing);
+    expect(find.descendant(of: bar, matching: find.text('Меню')),
+        findsOneWidget);
   });
 
   Future<void> pumpLayout(WidgetTester tester, Size size) async {
@@ -259,6 +266,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues(
         {'fullName': 'Иванов Иван', 'job': 'Инженер'});
+    // «Отпуск» — пока только у ОИТиС и ОБиНУ.
+    SectionAccess.pilot.value = true;
+    addTearDown(() => SectionAccess.pilot.value = null);
     await tester.pumpWidget(GetMaterialApp(
       translations: LocaleString(),
       locale: const Locale('ru'),

@@ -13,6 +13,7 @@ import '../utils/colors.dart';
 import '../utils/desktop.dart';
 import '../utils/role_helper.dart';
 import '../utils/secure_storage_helper.dart';
+import '../utils/section_access.dart';
 import '../utils/shell_tab.dart';
 import 'chat_screen.dart';
 import 'home_screen.dart';
@@ -63,6 +64,9 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     ShellTab.selected.value = widget.initialIndex;
     ShellTab.selected.addListener(_onTabChanged);
+    // «Отпуск» на панели — только у ОИТиС и ОБиНУ (section_access.dart).
+    SectionAccess.pilot.addListener(_onAccessChanged);
+    unawaited(SectionAccess.ensureKnown());
     // На компьютере разделы встают постоянной панелью слева.
     DesktopSession.enter();
     _registerForPush();
@@ -95,13 +99,39 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void dispose() {
     ShellTab.selected.removeListener(_onTabChanged);
+    SectionAccess.pilot.removeListener(_onAccessChanged);
     DesktopSession.leave();
     super.dispose();
   }
 
   void _onTabChanged() {
     if (!mounted) return;
+    if (!_leaveShown && ShellTab.selected.value == 3) {
+      // Скрытый раздел не открываем и по старой ссылке.
+      ShellTab.open(0);
+      return;
+    }
     setState(() => _visited.add(ShellTab.selected.value));
+  }
+
+  void _onAccessChanged() {
+    if (!mounted) return;
+    if (!_leaveShown && _selectedIndex == 3) ShellTab.open(0);
+    setState(() {});
+  }
+
+  bool get _leaveShown => SectionAccess.allowed(widget.job);
+
+  /// Номера вкладок, что стоят на панели, по порядку. Без «Отпуска» номера
+  /// кнопок на панели и вкладок в IndexedStack расходятся.
+  List<int> get _shownTabs => [
+        for (var i = 0; i < _tabCount; i++)
+          if (i != 3 || _leaveShown) i,
+      ];
+
+  int get _barIndex {
+    final i = _shownTabs.indexOf(_selectedIndex);
+    return i < 0 ? 0 : i;
   }
 
   /// The admin account has no attendance, payslip or leave of its own, so the
@@ -193,14 +223,15 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
-  static List<(Widget, Widget, String)> get _destinations => [
+  List<(Widget, Widget, String)> get _destinations => [
         (const Icon(Icons.home_outlined), const Icon(Icons.home), 'tab_home'),
         (const Icon(Icons.sensor_door_outlined), const Icon(Icons.sensor_door),
             'tab_turnstile'),
         (const Icon(Icons.receipt_long_outlined), const Icon(Icons.receipt_long),
             'tab_payslip'),
-        (const Icon(Icons.beach_access_outlined), const Icon(Icons.beach_access),
-            'tab_leave'),
+        if (_leaveShown)
+          (const Icon(Icons.beach_access_outlined),
+              const Icon(Icons.beach_access), 'tab_leave'),
         (const Icon(Icons.restaurant_menu_outlined),
             const Icon(Icons.restaurant_menu), 'tab_menu'),
         if (chatEnabled)
@@ -208,7 +239,9 @@ class _HomeShellState extends State<HomeShell> {
               'tab_chat'),
       ];
 
-  void _select(int index) {
+  /// [position] — номер кнопки на панели, а не вкладки: см. [_shownTabs].
+  void _select(int position) {
+    final index = _shownTabs[position];
     if (index != _selectedIndex) HapticFeedback.selectionClick();
     _navigateTo(index);
   }
@@ -216,7 +249,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget _rail(BuildContext context) {
     final accent = context.accentColor;
     return NavigationRail(
-      selectedIndex: _selectedIndex,
+      selectedIndex: _barIndex,
       onDestinationSelected: _select,
       labelType: NavigationRailLabelType.all,
       backgroundColor: context.cardSurface,
@@ -248,7 +281,7 @@ class _HomeShellState extends State<HomeShell> {
         border: Border(top: BorderSide(color: context.hairlineColor)),
       ),
       child: NavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: _barIndex,
         onDestinationSelected: _select,
         destinations: [
           for (final (icon, active, label) in _destinations)

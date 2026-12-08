@@ -24,6 +24,7 @@ import '../utils/logout_helper.dart';
 import '../utils/open_external.dart';
 import '../utils/role_helper.dart';
 import '../utils/secure_storage_helper.dart';
+import '../utils/section_access.dart';
 import 'icon_button_drawer.dart';
 import '../utils/app_theme.dart';
 
@@ -104,16 +105,25 @@ class _AppDrawerState extends State<AppDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.permanent) return Drawer(child: _buildContent());
+    // Подразделение может прийти с сервера, пока меню открыто.
+    final content = ValueListenableBuilder<bool?>(
+      valueListenable: SectionAccess.pilot,
+      builder: (context, _, __) => _buildContent(),
+    );
+    if (!widget.permanent) return Drawer(child: content);
     // На панели выбранный раздел подсвечен всегда — тот, что открыт сейчас.
     return Material(
       color: context.cardSurface,
       child: ValueListenableBuilder<int>(
         valueListenable: ShellTab.selected,
-        builder: (context, _, __) => _buildContent(),
+        builder: (context, _, __) => content,
       ),
     );
   }
+
+  /// «Отпуск», «Задачи», «Командировки», «Медосмотры», «Техника и
+  /// отключения» — пока только у ОИТиС и ОБиНУ (section_access.dart).
+  bool get _pilot => SectionAccess.allowed(_job);
 
   /// Вкладка, открытая сейчас: у выдвижного меню её называет экран, у
   /// постоянной панели — оболочка. У администратора вкладок нет.
@@ -181,12 +191,13 @@ class _AppDrawerState extends State<AppDrawer> {
                     onTap: () => _goToTab(2),
                   ),
                   if (_uploadsPayslips) _payslipsAdminItem(),
-                  _item(
-                    icon: Icons.beach_access_outlined,
-                    label: 'tab_leave'.tr,
-                    index: 3,
-                    onTap: () => _goToTab(3),
-                  ),
+                  if (_pilot)
+                    _item(
+                      icon: Icons.beach_access_outlined,
+                      label: 'tab_leave'.tr,
+                      index: 3,
+                      onTap: () => _goToTab(3),
+                    ),
                   _item(
                     icon: Icons.restaurant_menu_outlined,
                     label: 'tab_menu'.tr,
@@ -203,22 +214,24 @@ class _AppDrawerState extends State<AppDrawer> {
                 ],
                 // Свои дела по работе: что поручили, куда ехать, когда к
                 // врачу.
-                _groupBreak(),
-                _item(
-                  icon: Icons.task_alt,
-                  label: 'asg_title'.tr,
-                  onTap: () => Get.to(() => const AssignmentsScreen()),
-                ),
-                _item(
-                  icon: Icons.flight_takeoff,
-                  label: 'bt_title'.tr,
-                  onTap: () => Get.to(() => const BusinessTripsScreen()),
-                ),
-                _item(
-                  icon: Icons.health_and_safety_outlined,
-                  label: 'md_title'.tr,
-                  onTap: () => Get.to(() => const MedicalScreen()),
-                ),
+                if (_pilot) ...[
+                  _groupBreak(),
+                  _item(
+                    icon: Icons.task_alt,
+                    label: 'asg_title'.tr,
+                    onTap: () => Get.to(() => const AssignmentsScreen()),
+                  ),
+                  _item(
+                    icon: Icons.flight_takeoff,
+                    label: 'bt_title'.tr,
+                    onTap: () => Get.to(() => const BusinessTripsScreen()),
+                  ),
+                  _item(
+                    icon: Icons.health_and_safety_outlined,
+                    label: 'md_title'.tr,
+                    onTap: () => Get.to(() => const MedicalScreen()),
+                  ),
+                ],
                 // Что происходит на заводе и как кого найти.
                 _groupBreak(),
                 _item(
@@ -232,12 +245,14 @@ class _AppDrawerState extends State<AppDrawer> {
                   onTap: () => Get.to(() => const DirectoryScreen()),
                 ),
                 // ОИТиС: своя техника и отключения.
-                _groupBreak(),
-                _item(
-                  icon: Icons.devices_outlined,
-                  label: 'ta_title'.tr,
-                  onTap: () => Get.to(() => const TechScreen()),
-                ),
+                if (_pilot) ...[
+                  _groupBreak(),
+                  _item(
+                    icon: Icons.devices_outlined,
+                    label: 'ta_title'.tr,
+                    onTap: () => Get.to(() => const TechScreen()),
+                  ),
+                ],
                 _groupBreak(),
                 // Оформление, язык, пароль, код и «О программе» — на своём
                 // экране: в меню они занимали половину списка.

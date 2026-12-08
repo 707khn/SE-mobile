@@ -15,6 +15,7 @@ import '../utils/notice_badge.dart';
 import '../utils/open_external.dart';
 import '../utils/dimensions.dart';
 import '../utils/role_helper.dart';
+import '../utils/section_access.dart';
 import '../utils/variables.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/motion.dart';
@@ -69,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _loadSummary();
     _startNoticeTimer();
     PayrollAccess.granted.addListener(_onPayrollAccess);
+    SectionAccess.pilot.addListener(_onPayrollAccess);
   }
 
   // Ответ /api/me приходит уже после того, как главная построена.
@@ -79,6 +81,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     PayrollAccess.granted.removeListener(_onPayrollAccess);
+    SectionAccess.pilot.removeListener(_onPayrollAccess);
     WidgetsBinding.instance.removeObserver(this);
     _noticeTimer?.cancel();
     super.dispose();
@@ -267,14 +270,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       color: AppColors.mainColor,
                       onTap: () => widget.onNavigate(2),
                     ),
-                    _buildActionCard(
-                      icon: Icons.beach_access,
-                      label: 'tab_leave'.tr,
-                      live: _leaveLine,
-                      subtitle: 'leave_subtitle'.tr,
-                      color: const Color(0xFFE65100),
-                      onTap: () => widget.onNavigate(3),
-                    ),
+                    if (SectionAccess.allowed(widget.job))
+                      _buildActionCard(
+                        icon: Icons.beach_access,
+                        label: 'tab_leave'.tr,
+                        live: _leaveLine,
+                        subtitle: 'leave_subtitle'.tr,
+                        color: const Color(0xFFE65100),
+                        onTap: () => widget.onNavigate(3),
+                      ),
                     _buildActionCard(
                       icon: Icons.restaurant_menu,
                       label: 'tab_menu'.tr,
@@ -283,13 +287,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       color: const Color(0xFFC62828),
                       onTap: () => widget.onNavigate(4),
                     ),
-                    _buildActionCard(
-                      icon: Icons.task_alt,
-                      label: 'asg_title'.tr,
-                      subtitle: 'asg_home_subtitle'.tr,
-                      color: const Color(0xFF0277BD),
-                      onTap: () => Get.to(() => const AssignmentsScreen()),
-                    ),
+                    if (SectionAccess.allowed(widget.job))
+                      _buildActionCard(
+                        icon: Icons.task_alt,
+                        label: 'asg_title'.tr,
+                        subtitle: 'asg_home_subtitle'.tr,
+                        color: const Color(0xFF0277BD),
+                        onTap: () => Get.to(() => const AssignmentsScreen()),
+                      ),
                   ],
                   // Managers keep their team-wide screens, now inside the shell.
                   if (!_isAdmin && isManager(widget.job)) ...[

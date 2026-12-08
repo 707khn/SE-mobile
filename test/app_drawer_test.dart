@@ -4,11 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:se_mobile/utils/localization.dart';
+import 'package:se_mobile/utils/section_access.dart';
 import 'package:se_mobile/widgets/app_drawer.dart';
 
 /// Боковое меню: группы без заголовков, рядом — то, что по смыслу вместе.
 void main() {
-  Future<List<String>> labels(WidgetTester tester, String job) async {
+  Future<List<String>> labels(WidgetTester tester, String job,
+      {bool? pilot = true}) async {
+    SectionAccess.pilot.value = pilot;
+    addTearDown(() => SectionAccess.pilot.value = null);
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -54,5 +58,57 @@ void main() {
     final items = await labels(tester, 'Слесарь');
     expect(items, isNot(contains('Отчёт по сотрудникам')));
     expect(items.take(3), ['Главная', 'Турникет', 'Зарплата']);
+  });
+
+  const pilotSections = [
+    'Отпуск',
+    'Задачи',
+    'Командировки',
+    'Медосмотры',
+    'Техника и отключения',
+  ];
+
+  testWidgets('вне ОИТиС и ОБиНУ пять разделов скрыты', (tester) async {
+    final items = await labels(tester, 'Начальник цеха', pilot: false);
+    for (final hidden in pilotSections) {
+      expect(items, isNot(contains(hidden)));
+    }
+    expect(items, [
+      'Главная',
+      'Турникет',
+      'Отчёт по сотрудникам',
+      'Зарплата',
+      'Меню',
+      'Новости',
+      'Справочник',
+      'Настройки',
+      'Выйти',
+    ]);
+  });
+
+  testWidgets('пока отдел не известен — тоже скрыты', (tester) async {
+    final items = await labels(tester, 'Слесарь', pilot: null);
+    for (final hidden in pilotSections) {
+      expect(items, isNot(contains(hidden)));
+    }
+  });
+
+  testWidgets('администратор системы видит всё', (tester) async {
+    final items =
+        await labels(tester, 'Администратор системы', pilot: false);
+    expect(items, containsAll(pilotSections.skip(1)));
+  });
+
+  test('ОИТиС и ОБиНУ — по названию подразделения', () {
+    expect(
+        isPilotDepartment('Отдел информационных технологий и связи (ОИТиС)'),
+        isTrue);
+    expect(
+        isPilotDepartment(
+            'Отдел бухгалтерского и налогового учета (ОБиНУ)'),
+        isTrue);
+    expect(isPilotDepartment('ОБиНУ'), isTrue);
+    expect(isPilotDepartment('Цех №1'), isFalse);
+    expect(isPilotDepartment(''), isFalse);
   });
 }

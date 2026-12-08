@@ -12,6 +12,7 @@ import 'notice_badge.dart';
 import 'own_password.dart';
 import 'role_helper.dart';
 import 'secure_storage_helper.dart';
+import 'section_access.dart';
 import 'api.dart';
 
 Future<void> confirmAndLogout(BuildContext context) async {
@@ -63,6 +64,7 @@ Future<void> forceLogout({String? message}) async {
   await prefs.clear();
   PayrollAccess.granted.value = false;
   ManagerAccess.known.value = null;
+  SectionAccess.pilot.value = null;
   OwnPassword.has.value = true;
   try {
     await clearExports(await exportDirectory());
