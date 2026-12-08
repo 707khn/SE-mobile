@@ -1,29 +1,24 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Выбор темы: следовать системе, всегда светлая, всегда тёмная.
 ///
-/// Пока человек не выбрал сам, на телефоне и компьютере — как в системе: у
-/// большинства телефон и так переключается по расписанию. В браузере —
-/// светлая: веб-версию решено открывать светлой, какая бы тема ни стояла в
-/// системе. Выбор в «Настройках» хранится и перекрывает умолчание везде, в
-/// браузере тоже.
+/// Пока человек не выбрал сам — светлая везде: на телефоне, на компьютере и
+/// в браузере, какая бы тема ни стояла в системе. Выбор в «Настройках»
+/// хранится и перекрывает умолчание, «Как в системе» тоже.
 class ThemePref {
   const ThemePref._();
 
   static const _key = 'themeMode';
 
-  /// Тема, пока человек не выбрал сам. `web` — для проверок: в них
-  /// приложение не в браузере, а проверить нужно и браузерное умолчание.
-  static ThemeMode defaultMode({bool web = kIsWeb}) =>
-      web ? ThemeMode.light : ThemeMode.system;
+  /// Тема, пока человек не выбрал сам.
+  static const ThemeMode defaultMode = ThemeMode.light;
 
-  /// «Как в системе» узнаётся по своему слову, а не уходит в умолчание: в
-  /// браузере умолчание — светлая, и сам выбравший системную тему иначе
-  /// получил бы светлую.
-  static ThemeMode fromName(String? name, {bool web = kIsWeb}) {
+  /// «Как в системе» узнаётся по своему слову, а не уходит в умолчание:
+  /// умолчание — светлая, и сам выбравший системную тему иначе получил бы
+  /// светлую.
+  static ThemeMode fromName(String? name) {
     switch (name) {
       case 'light':
         return ThemeMode.light;
@@ -32,7 +27,7 @@ class ThemePref {
       case 'system':
         return ThemeMode.system;
       default:
-        return defaultMode(web: web);
+        return defaultMode;
     }
   }
 
@@ -49,8 +44,8 @@ class ThemePref {
 
   /// Читается синхронно при сборке приложения, поэтому SharedPreferences
   /// должны быть уже подняты — main() делает это до runApp.
-  static ThemeMode read(SharedPreferences prefs, {bool web = kIsWeb}) =>
-      fromName(prefs.getString(_key), web: web);
+  static ThemeMode read(SharedPreferences prefs) =>
+      fromName(prefs.getString(_key));
 
   static Future<void> write(ThemeMode mode) async {
     final prefs = await SharedPreferences.getInstance();
