@@ -22,6 +22,7 @@ import 'utils/desktop.dart';
 import 'utils/error_log.dart';
 import 'utils/lang.dart';
 import 'utils/own_password.dart';
+import 'utils/section_access.dart';
 import 'utils/secure_storage_helper.dart';
 import 'utils/web_safe_area.dart';
 import 'requests/web_handoff_request.dart';
@@ -235,6 +236,7 @@ class MyApp extends StatelessWidget {
     if (isLogged) {
       await PayrollAccess.load();
       await ManagerAccess.load();
+      await SectionAccess.load();
       await OwnPassword.load();
       // Always re-read the profile: job title and department drive which
       // screens a user sees, and HR edits them server-side. Offline, the
@@ -283,6 +285,8 @@ class MyApp extends StatelessWidget {
       await PayrollAccess.save(b['payroll'] == true);
       final manager = b['manager'];
       await ManagerAccess.save(manager is bool ? manager : null);
+      // «Отпуск», «Задачи» и др. пока видят только ОИТиС и ОБиНУ.
+      await SectionAccess.saveDepartment(b['department'] as String?);
       // Своего пароля нет у вошедшего с телефона или из браузера по
       // одноразовому коду: «Настройки» предлагают его задать. Старый сервер
       // поля не шлёт.
