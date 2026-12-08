@@ -138,12 +138,8 @@ class _AppDrawerState extends State<AppDrawer> {
           Expanded(
             child: ListView(
               padding: const EdgeInsets.only(top: 8, bottom: 8),
-              // Пункты разбиты на группы тонкой чертой, без заголовков:
-              // подписи «Руководителю», «Предприятие», «Мои дела» занимали
-              // место и не помогали найти пункт — «Заявки в ОИТиС» стояли в
-              // одной группе, а «Техника и отключения» в другой. Теперь
-              // рядом стоит то, что по смыслу вместе, а сверху — то, куда
-              // заходят чаще.
+              // Пункты идут одним списком, без заголовков и черт между
+              // группами: сверху — то, куда заходят чаще.
               children: [
                 // Разделы приложения — первыми: за ними в меню и приходят.
                 // Порядок — как на нижней панели телефона. Пункты начальника
@@ -212,10 +208,21 @@ class _AppDrawerState extends State<AppDrawer> {
                       onTap: () => _goToTab(ChatBridge.tabIndex),
                     ),
                 ],
+                // Что происходит на заводе и как кого найти — сразу под
+                // разделами: сюда заходят все.
+                _item(
+                  icon: Icons.campaign_outlined,
+                  label: 'news'.tr,
+                  onTap: () => Get.to(() => NewsScreen(job: _job)),
+                ),
+                _item(
+                  icon: Icons.contact_phone_outlined,
+                  label: 'directory'.tr,
+                  onTap: () => Get.to(() => const DirectoryScreen()),
+                ),
                 // Свои дела по работе: что поручили, куда ехать, когда к
-                // врачу.
+                // врачу, своя техника и отключения.
                 if (_pilot) ...[
-                  _groupBreak(),
                   _item(
                     icon: Icons.task_alt,
                     label: 'asg_title'.tr,
@@ -231,29 +238,12 @@ class _AppDrawerState extends State<AppDrawer> {
                     label: 'md_title'.tr,
                     onTap: () => Get.to(() => const MedicalScreen()),
                   ),
-                ],
-                // Что происходит на заводе и как кого найти.
-                _groupBreak(),
-                _item(
-                  icon: Icons.campaign_outlined,
-                  label: 'news'.tr,
-                  onTap: () => Get.to(() => NewsScreen(job: _job)),
-                ),
-                _item(
-                  icon: Icons.contact_phone_outlined,
-                  label: 'directory'.tr,
-                  onTap: () => Get.to(() => const DirectoryScreen()),
-                ),
-                // ОИТиС: своя техника и отключения.
-                if (_pilot) ...[
-                  _groupBreak(),
                   _item(
                     icon: Icons.devices_outlined,
                     label: 'ta_title'.tr,
                     onTap: () => Get.to(() => const TechScreen()),
                   ),
                 ],
-                _groupBreak(),
                 // Оформление, язык, пароль, код и «О программе» — на своём
                 // экране: в меню они занимали половину списка.
                 _item(
@@ -287,12 +277,6 @@ class _AppDrawerState extends State<AppDrawer> {
         ],
     );
   }
-
-  /// Черта между группами пунктов.
-  Widget _groupBreak() => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
-        child: Divider(height: 1, indent: 28, endIndent: 28),
-      );
 
   /// Листки из 1С загружают с компьютера бухгалтерии: файл сохраняется там,
   /// и на телефоне его нет.
