@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qyran AI</title>
+<meta name="claude:search" content="Сайт-лендинг Qyran AI: предиктивное обслуживание оборудования для промышленных предприятий. Тёмно-зелёная первая полоса с логотипом-беркутом и картой риска 240 агрегатов, пример тревоги на русском и казахском, точность модели, безопасность и три шага внедрения. Похоже на сайт B2B-продукта или промышленного SaaS.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE industrial B2B product site: calm, exact, confident
+   IDEA a plant control-room screen seen from above, the way a berkut scans the steppe
+   PICTURE a fleet map of 240 units, one cell flaring red, with its alert card beside it
+   COLOUR brand dark #0E2218 bands, brand green #018041, white; risk red and amber only for risk
+   TYPE Onest for headings, Inter for text
+   LAYOUT laptop: title band over a full-width fleet panel; phone: title, panel, card stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1711);--ink:light-dark(#0e2218,#e6efe9);--mut:light-dark(#4a5f53,#9db3a6);
+--line:light-dark(#dbe5df,#1f3529);--soft:light-dark(#f1f6f3,#11241a);--card:light-dark(#ffffff,#0f2018);
+--g:#018041;--gt:light-dark(#01703a,#4fd18b);--deep:#0e2218;--red:#d92d20;--amb:#e8a317}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Onest,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,7vw,104px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lead{font-size:18px;color:var(--mut);max-width:62ch;margin-top:16px}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:44px}
+.head .lead{margin-top:0}
+.note{font-size:13px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:600 16px Inter,sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer}
+.btn.pri{background:var(--g);color:#fff}
+.btn.pri:hover{background:#016b37}
+.btn.ghost{border-color:#2e4d3c;color:#e6efe9}
+.btn.ghost:hover{background:#163226}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #4fd18b;outline-offset:2px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(10px);color:#e6efe9;border-bottom:1px solid #1d3829}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:64px;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px Onest,sans-serif;letter-spacing:-.01em}
+.brand img{width:34px;height:34px}
+.links{display:flex;gap:24px;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;color:#b9ccc0}
+.links a:hover{color:#fff}
+.nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+
+/* hero */
+.hero{background:var(--deep);color:#e6efe9;padding-top:clamp(40px,6vw,80px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.hero h1{font-size:clamp(40px,6vw,72px);font-weight:800;color:#fff}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);color:#b9ccc0;max-width:48ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{font-size:14px;font-weight:500;padding:7px 13px;border-radius:99px;background:#163226;color:#cfe3d6}
+.panel{margin-top:clamp(36px,5vw,60px);background:#10291c;border:1px solid #234433;border-radius:20px 20px 0 0;border-bottom:0;padding:clamp(16px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.ptop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:14px;font-size:14px;color:#9db3a6}
+.ptop b{color:#fff;font:600 16px Onest,sans-serif}
+.fleet{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:4px;position:relative}
+.cell{aspect-ratio:1;border-radius:3px;background:#1d3b2b}
+.cell.l1{background:#25503a}.cell.l2{background:#2f6b4a}.cell.l3{background:var(--amb)}.cell.l4{background:#f0643a}.cell.hot{background:var(--red);box-shadow:0 0 0 3px #10291c,0 0 0 5px var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13px;color:#9db3a6}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.scan{position:absolute;inset:-4px auto -4px 0;width:18%;background:linear-gradient(90deg,transparent,rgba(79,209,139,.22),transparent);pointer-events:none;opacity:0}
+@media (prefers-reduced-motion:no-preference){.scan{animation:sweep 2.6s ease-out .4s 1 both}}
+@keyframes sweep{0%{transform:translateX(-20%);opacity:1}90%{opacity:1}100%{transform:translateX(560%);opacity:0}}
+
+/* alert card */
+.alert{background:#fff;color:#0e2218;border-radius:16px;padding:20px;align-self:start}
+.alert .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.alert .who{font:600 17px/1.3 Onest,sans-serif}
+.alert .meta{font-size:13px;color:#55695d;margin-top:2px}
+.risk{font:800 40px/1 Onest,sans-serif;color:var(--red);white-space:nowrap;text-align:right}
+.risk small{display:block;font:500 12px Inter,sans-serif;color:#55695d;margin-top:4px}
+.bar{height:6px;border-radius:9px;background:#f1dede;margin:14px 0}
+.bar span{display:block;height:100%;border-radius:9px;background:var(--red)}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--red);background:#fde8e6;border-radius:99px;padding:3px 10px;margin-right:6px}
+.cause{font-weight:600;font-size:15px}
+.signs{margin:12px 0;padding:0;list-style:none;font-size:14px}
+.signs li{padding:7px 0;border-top:1px solid #e4ece7}
+.signs li b{font-weight:600}
+.todo{background:#eaf5ee;border:1px solid #bfdcc9;border-radius:10px;padding:10px 12px;font-size:14px}
+.seg{display:inline-flex;border:1px solid #cfdcd4;border-radius:99px;overflow:hidden}
+.seg button{border:0;background:transparent;font:600 13px Inter,sans-serif;padding:6px 12px;min-height:32px;cursor:pointer;color:#55695d}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+
+/* problem */
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:start}
+.big{font:800 clamp(48px,6vw,80px)/.95 Onest,sans-serif;letter-spacing:-.03em;color:var(--red);white-space:nowrap}
+.big+p{font-size:18px;margin-top:14px;max-width:30ch}
+.cards{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.cards .c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:start}
+.cards .c .ico{grid-row:span 2;margin:0}
+.cards .c p{margin-top:0}
+.c{background:var(--soft);border-radius:16px;padding:22px}
+.c p{color:var(--mut);margin-top:8px;font-size:15px}
+.ico{width:40px;height:40px;border-radius:10px;background:var(--g);display:grid;place-items:center;margin-bottom:16px}
+.ico svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* how */
+.how{background:var(--soft)}
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:44px 20px 20px;border:2px dashed color-mix(in srgb,var(--g) 45%,transparent);border-radius:22px}
+.zone{position:absolute;top:-13px;left:24px;background:var(--soft);padding:0 10px;font:600 14px Inter,sans-serif;color:var(--gt)}
+.st{background:var(--card);border-radius:16px;padding:22px;position:relative;border:1px solid var(--line)}
+.st .n{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 16px Onest,sans-serif;margin-bottom:14px}
+.st p{color:var(--mut);font-size:15px;margin-top:8px}
+.st:not(:last-child)::after{content:"";position:absolute;top:39px;right:-17px;width:18px;height:2px;background:var(--g)}
+.how .note{margin-top:16px}
+
+/* explain */
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.ex .alert{box-shadow:0 1px 0 #dbe5df,0 18px 40px -20px rgba(14,34,24,.35);border:1px solid #dbe5df;padding:26px}
+.cmp{margin:16px 0;display:grid;gap:14px}
+.row .lbl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}
+.row .lbl span:last-child{white-space:nowrap;color:#55695d}
+.trk{position:relative;height:10px;border-radius:9px;background:#edf2ef;margin-top:6px}
+.trk .f{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--red)}
+.trk .nm{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:#0e2218}
+.pts{display:grid;gap:18px;margin-top:28px}
+.pt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+.pt .ico{margin:0}
+.pt p{color:var(--mut);font-size:15px;margin-top:4px}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 13px Inter,sans-serif;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--gt);font-weight:600}
+.pill{display:inline-block;white-space:nowrap;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px}
+.p1{background:color-mix(in srgb,var(--g) 16%,transparent);color:var(--gt)}
+.p2{background:color-mix(in srgb,var(--amb) 22%,transparent);color:light-dark(#8a5a00,#f3c35b)}
+.p3{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+
+/* proof */
+.proof{background:var(--deep);color:#e6efe9}
+.proof .lead,.proof .note{color:#9db3a6}
+.proof h2{color:#fff}
+.pgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px}
+.hero-n{font:800 clamp(72px,10vw,128px)/.9 Onest,sans-serif;color:#4fd18b;letter-spacing:-.04em}
+.hero-n+p{font-size:17px;margin-top:14px;color:#cfe3d6;max-width:40ch}
+.mets{display:grid;gap:18px;margin-top:32px}
+.met .lbl{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#b9ccc0}
+.met .lbl b{color:#fff;font:700 18px Onest,sans-serif;white-space:nowrap}
+.mt{height:12px;border-radius:9px;background:#1b3a2a;margin-top:6px;position:relative}
+.mt .f{position:absolute;inset:0 auto 0 0;border-radius:9px;background:#4fd18b}
+.mt .b{position:absolute;top:-4px;bottom:-4px;width:3px;background:#e8a317;border-radius:2px}
+.proof table{font-size:14px}
+.proof th{color:#9db3a6;border-color:#234433}
+.proof td{border-color:#1d3829;padding:9px 10px}
+.proof tr.fail td:first-child{color:#4fd18b}
+.proof .hit{color:#4fd18b}
+.proof .miss{color:#8aa394}
+.tbox{background:#10291c;border:1px solid #234433;border-radius:16px;padding:18px}
+.tbox h3{color:#fff;font-size:17px;margin-bottom:8px}
+
+/* why grid */
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.why .c{background:var(--card);border:1px solid var(--line)}
+
+/* data */
+.data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.data ul{margin:12px 0 0;padding-left:20px;color:var(--mut)}
+.data li{margin:6px 0}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tags span{font-size:14px;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.data .c h3+.tags{margin-top:12px}
+.sub3{font:600 14px Inter,sans-serif;color:var(--mut);margin-top:18px}
+
+/* now */
+.now{background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fact{border-top:3px solid var(--g);padding-top:16px}
+.fact b{display:block;font:800 clamp(28px,3vw,38px)/1.05 Onest,sans-serif;letter-spacing:-.02em;color:var(--gt);margin-bottom:8px}
+.fact p{font-size:15px;color:var(--mut)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.step{border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;background:var(--card)}
+.step .when{color:var(--gt);font-weight:600;font-size:15px;margin-top:6px}
+.step ul{margin:16px 0;padding-left:20px;color:var(--mut);font-size:15px;flex:1}
+.step li{margin:6px 0}
+.step .pay{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.step .pay b{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.step.first-step{background:var(--g);color:#fff;border-color:var(--g)}
+.step.first-step .when,.step.first-step ul,.step.first-step .pay b{color:#d6f0df}
+.step.first-step .pay{border-color:#3a9a69}
+.price{margin-top:24px;font:600 20px/1.35 Onest,sans-serif}
+
+/* contact */
+.contact{background:var(--deep);color:#e6efe9}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center}
+.contact h2{color:#fff}
+.contact .lead{color:#b9ccc0}
+.ccard{background:#10291c;border:1px solid #234433;border-radius:18px;padding:26px;display:grid;gap:14px}
+.ccard .k{font-size:13px;color:#9db3a6}
+.ccard .v{font:600 18px Onest,sans-serif;color:#fff}
+footer{background:#08160f;color:#8aa394;font-size:14px;padding:28px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+footer .brand{color:#e6efe9;font-size:16px}
+footer .brand img{width:28px;height:28px}
+
+@media (max-width:1000px){
+.links{display:none}.nav .btn{margin-left:auto}
+.panel{grid-template-columns:minmax(0,1fr)}
+.why,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.route{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st:not(:last-child)::after{display:none}
+}
+@media (max-width:820px){
+.hgrid,.head,.prob,.ex,.pgrid,.cgrid,.data{grid-template-columns:minmax(0,1fr)}
+.steps{grid-template-columns:minmax(0,1fr)}
+.fleet{grid-template-columns:repeat(16,minmax(0,1fr))}
+}
+@media (max-width:600px){
+.why,.facts,.route{grid-template-columns:minmax(0,1fr)}
+.route{padding:36px 12px 12px}
+.nav .btn span{display:none}
+table{font-size:13px}th,td{padding:8px 6px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}
+.stack td::before{content:attr(data-l);color:var(--mut);font-weight:500}
+.stack td.num{text-align:left}
+.proof .stack tr{border-color:#1d3829}
+.proof .stack td::before{color:#8aa394}
+.risk{font-size:32px}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+<div class="wrap">
+<a class="brand" href="#top"><img src="logo.png" alt="Логотип Qyran AI">Qyran AI</a>
+<nav class="links" aria-label="Разделы">
+<a href="#how">Как работает</a><a href="#proof">Точность</a><a href="#security">Безопасность</a><a href="#start">Как начать</a>
+</nav>
+<a class="btn pri" href="#contact">Обсудить <span>ретро-анализ</span></a>
+</div>
+</header>
+
+<section class="hero band" id="top" style="padding-bottom:0">
+<div class="wrap">
+<div class="hgrid">
+<div>
+<h1>Видит отказ раньше, чем он случится</h1>
+</div>
+<div>
+<p class="sub">Qyran AI каждый день оценивает риск отказа каждого агрегата на 7 дней вперёд по данным, которые завод уже собирает, и подсказывает механику, что проверить.</p>
+<div class="cta">
+<a class="btn pri" href="#contact">Начать с ретро-анализа</a>
+<a class="btn ghost" href="#how">Как это работает</a>
+</div>
+</div>
+</div>
+<div class="chips">
+<span class="chip">Риск отказа на 7 дней</span><span class="chip">Вид неисправности и действие</span><span class="chip">Без новых датчиков</span><span class="chip">Без интернета и облака</span><span class="chip">Русский и казахский</span>
+</div>
+
+<div class="panel" aria-label="Пример экрана: карта риска по оборудованию">
+<div>
+<div class="ptop"><b>Все участки · 240 агрегатов</b><span>Понедельник, 21.09.2026</span></div>
+<div class="fleet" id="fleet"><div class="scan"></div></div>
+<div class="legend">
+<span><i style="background:#25503a"></i>норма</span><span><i style="background:var(--amb)"></i>следить</span><span><i style="background:#f0643a"></i>риск растёт</span><span><i style="background:var(--red)"></i>тревога</span>
+</div>
+</div>
+<div class="alert" id="heroAlert">
+<div class="top">
+<div><div class="who">Вентилятор A0083</div><div class="meta">цех 3 · 21.09.2026</div></div>
+<div class="risk">100%<small>риск отказа за 7 дней</small></div>
+</div>
+<div class="bar"><span style="width:100%"></span></div>
+<span class="tag">высокий</span><span class="cause">расцентровка валов</span>
+<ul class="signs">
+<li><b>Вибрация 2x</b> 2.52 мм/с при норме 0.13</li>
+<li><b>Температура муфты</b> 83.0 °C при норме 59.3</li>
+</ul>
+<div class="todo"><b>Что сделать:</b> проверить центровку валов, муфту и затяжку креплений</div>
+</div>
+</div>
+</div>
+</section>
+<p class="note band" style="padding-block:10px 0;max-width:calc(1240px + 10vw);margin:0 auto">Пример экрана. Прогноз по A0083 настоящий (данные AI Hackathon Semey 2026), остальные клетки условные.</p>
+
+<section class="band">
+<div class="wrap prob">
+<div>
+<h2>Внезапный отказ останавливает производство</h2>
+<div style="margin-top:32px"><div class="big">&gt;&nbsp;40&nbsp;млн&nbsp;₸</div>
+<p>убыток от суток внепланового простоя на цементном производстве</p>
+<p class="note" style="margin-top:10px">Источник: Digital Business, 15.01.2025</p></div>
+</div>
+<div class="cards">
+<div class="c"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Ремонт по графику</h3><p>Узлы меняют по регламенту, а между ремонтами агрегат всё равно может отказать.</p></div>
+<div class="c"><div class="ico"><svg viewBox="0 0 24 24"><path d="M2 12h4l3-8 6 16 3-8h4"/></svg></div><h3>Обходы с прибором</h3><p>Вибродиагностика раз в месяц или квартал: дефект успевает развиться между обходами.</p></div>
+<div class="c"><div class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>Данные без анализа</h3><p>SCADA записывает показания сотен агрегатов, но смотреть их каждый день некому.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band how" id="how">
+<div class="wrap">
+<div class="head"><h2>От показаний датчиков до задачи механику</h2><p class="lead">Модель видит только прошлые данные, как в реальной работе. Новое оборудование подключается сразу, без накопленной истории.</p></div>
+<div class="route">
+<span class="zone">Всё работает внутри сети завода, без интернета и облака</span>
+<div class="st"><div class="n">1</div><h3>Данные</h3><p>Показания SCADA и историана: вибрация, температуры, ток, нагрузка, давление, расход. Журнал ремонтов.</p></div>
+<div class="st"><div class="n">2</div><h3>Норма</h3><p>Сколько агрегат должен показывать при текущей нагрузке и погоде. У каждого агрегата своя норма.</p></div>
+<div class="st"><div class="n">3</div><h3>Прогноз</h3><p>Две модели ИИ (LightGBM): риск отказа на 7 дней и вероятный вид неисправности из семи.</p></div>
+<div class="st"><div class="n">4</div><h3>Тревога</h3><p>Пояснение в цифрах на русском и казахском и конкретное действие для механика.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="alert">
+<div class="wrap ex">
+<div>
+<h2>Механик понимает тревогу за 10 секунд</h2>
+<p class="lead">Каждая тревога объяснена числами: факт, норма для той же нагрузки и погоды, изменение за неделю и что сделать. Язык переключается одной кнопкой.</p>
+<div class="pts">
+<div class="pt"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div><div><h3>Риск и причина</h3><p>Вероятность отказа на неделю и один из семи видов неисправности.</p></div></div>
+<div class="pt"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div><div><h3>Действие для механика</h3><p>Он идёт к агрегату с нужным инструментом и запчастью, а не ищет причину на месте.</p></div></div>
+<div class="pt"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h3>Решение принимает человек</h3><p>Объяснимость, которую требует закон РК об ИИ.</p></div></div>
+</div>
+</div>
+<div class="alert" id="exAlert">
+<div class="top">
+<div><div class="who" data-t="who"></div><div class="meta" data-t="meta"></div></div>
+<div class="seg" role="group" aria-label="Язык"><button type="button" id="lRu" aria-pressed="true">RU</button><button type="button" id="lKz" aria-pressed="false">KZ</button></div>
+</div>
+<div style="display:flex;align-items:baseline;gap:12px;margin-top:14px"><div class="risk" style="text-align:left">100%</div><div class="meta" data-t="rl"></div></div>
+<div class="bar"><span style="width:100%"></span></div>
+<span class="tag" data-t="lvl"></span><span class="cause" data-t="cause"></span>
+<div class="cmp" id="cmp"></div>
+<div class="todo"><b data-t="do"></b> <span data-t="act"></span></div>
+<p class="note" style="margin-top:12px;color:#55695d" data-t="src"></p>
+</div>
+</div>
+</section>
+
+<section class="band how" style="padding-top:clamp(56px,7vw,104px)">
+<div class="wrap">
+<div class="head"><h2>7 видов неисправностей и что с ними делать</h2><p class="lead">Обучено на двигателях, насосах, вентиляторах и редукторах. Другие типы оборудования добавляем после обучения на данных завода.</p></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Неисправность</th><th>Главные признаки</th><th>Что сделать механику</th></tr></thead>
+<tbody id="faults"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="band proof" id="proof">
+<div class="wrap">
+<div class="head"><h2>Точность проверена на истории</h2><p class="lead">Модель обучили только на данных до 19.07.2026 и дали ей работать вслепую, день за днём, 43 дня.</p></div>
+<div class="pgrid">
+<div>
+<div class="hero-n">91%</div>
+<p>случаев: агрегат, который отказал в течение недели, заранее стоял в ежедневном топ-10 из 240 (223 из 245). Вид неисправности назван верно в 222 из 223.</p>
+<div class="mets" id="mets"></div>
+<p class="note" style="margin-top:12px"><span style="display:inline-block;width:10px;height:10px;background:#e8a317;border-radius:2px;margin-right:6px"></span>бейзлайн организаторов хакатона</p>
+</div>
+<div class="tbox">
+<h3>Топ-10 модели на 28.08.2026: 8 из 9 отказов недели в списке</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Агрегат</th><th class="num">Риск</th><th>Прогноз</th><th>Что случилось за 7 дней</th></tr></thead>
+<tbody id="top10"></tbody>
+</table></div>
+</div>
+</div>
+<p class="note" style="margin-top:28px">Данные AI Hackathon Semey 2026 синтетические. На вашем заводе точность подтверждаем на вашей истории ещё до пилота. Почти все ложные тревоги приходят за 8–21 день до настоящего отказа: это раннее предупреждение, а не шум.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<div class="head"><h2>Четыре отличия, важные для крупного завода</h2></div>
+<div class="why">
+<div class="c"><h3>Без новых датчиков</h3><p>Старт на архиве и данных SCADA, которые завод уже собирает.</p></div>
+<div class="c"><h3>Внутри сети завода</h3><p>Без интернета и облака, из АСУ ТП только чтение: проще согласовать со службой ИБ.</p></div>
+<div class="c"><h3>Тревога с объяснением</h3><p>Факт, норма, изменение за неделю и конкретное действие для механика.</p></div>
+<div class="c"><h3>Русский и казахский</h3><p>Интерфейс и все пояснения на двух языках, приложения для Windows и Android.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band how">
+<div class="wrap">
+<div class="head"><h2>Что нужно для старта</h2><p class="lead">Для первого шага хватит выгрузки в CSV или Excel. На заводе ничего не устанавливаем.</p></div>
+<div class="data">
+<div class="c" style="background:var(--card);border:1px solid var(--line)">
+<h3>Для ретро-анализа нужно</h3>
+<ul><li>Архив показаний за 1–2 года: вибрация, температуры, ток, нагрузка, давление, расход</li><li>Журнал ремонтов и отказов за тот же период</li><li>Список оборудования: цех, участок, тип, паспортные данные</li></ul>
+</div>
+<div class="c" style="background:var(--card);border:1px solid var(--line)">
+<h3>В пилоте подключаемся к вашим источникам</h3>
+<p class="sub3">Показания</p>
+<div class="tags"><span>SCADA</span><span>AVEVA PI и аналоги</span><span>OPC UA</span><span>Modbus TCP</span><span>MQTT</span><span>SQL</span></div>
+<p class="sub3">Ремонты и реестр</p>
+<div class="tags"><span>1С:ТОИР</span><span>SAP PM</span><span>Excel</span></div>
+<p class="note" style="margin-top:14px">Из АСУ ТП только чтение. Коннектор под ваш источник делаем в ходе пилота.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="security">
+<div class="wrap">
+<div class="head"><h2>Данные не покидают завод</h2><p class="lead">Честно показываем, что работает уже сейчас, что делаем в пилоте и что будет готово к промышленному контракту.</p></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Требование</th><th>Как в Qyran AI</th><th>Статус</th></tr></thead>
+<tbody id="sec"></tbody>
+</table></div>
+</div>
+</section>
+
+<section class="band now">
+<div class="wrap">
+<div class="head"><h2>Крупные компании Казахстана уже внедряют предиктивную аналитику</h2></div>
+<div class="facts">
+<div class="fact"><b>+5% к EBITDA</b><p>за счёт ИИ: KPI на 2026 год для портфельных компаний «Самрук-Казыны»</p></div>
+<div class="fact"><b>≈ 36 млрд ₸</b><p>ожидаемый эффект предиктивного выявления дефектов на ГРЭС-1 и АлЭС за 2026–2030 годы</p></div>
+<div class="fact"><b>более 100</b><p>единиц оборудования «КазМунайГаз» подключает к предиктивной аналитике на Атырауском НПЗ и ПНХЗ</p></div>
+<div class="fact"><b>18.01.2026</b><p>вступил в силу закон РК об ИИ: прозрачность и объяснимость алгоритмов</p></div>
+</div>
+<p class="note" style="margin-top:24px">Источники: Правительство РК, 06.01.2026 · Kazinform · Forbes.kz</p>
+</div>
+</section>
+
+<section class="band" id="start">
+<div class="wrap">
+<div class="head"><h2>Три шага: ретро-анализ, пилот, эксплуатация</h2><p class="lead">Начинаем с малого и без риска. К промышленной эксплуатации переходим, только если метрики пилота выполнены.</p></div>
+<div class="steps">
+<div class="step first-step"><h3>1. Ретро-анализ</h3><div class="when">2–4 недели, без установки на заводе</div>
+<ul><li>Вы передаёте выгрузку архива и журнал ремонтов</li><li>Мы показываем, какие прошлые отказы система заметила бы и за сколько дней</li><li>Итог: отчёт и решение о пилоте</li></ul>
+<div class="pay"><b>Оплата</b>фиксированная сумма, засчитываем в цену пилота</div></div>
+<div class="step"><h3>2. Пилот</h3><div class="when">3 месяца, 20–50 агрегатов</div>
+<ul><li>Подключение к данным и обучение на вашей истории</li><li>Ежедневные тревоги и еженедельный разбор с механиками</li><li>Итоговый отчёт об эффекте</li></ul>
+<div class="pay"><b>Оплата</b>фиксированная цена, известна до старта</div></div>
+<div class="step"><h3>3. Эксплуатация</h3><div class="when">весь парк оборудования</div>
+<ul><li>Сервер в вашей сети</li><li>Связь с 1С:ТОИР или SAP PM</li><li>Обновления и переобучение модели</li></ul>
+<div class="pay"><b>Оплата</b>годовая лицензия за агрегат, скидка за объём</div></div>
+</div>
+<p class="price">Принцип цены: вся система за год стоит меньше одного дня простоя.</p>
+</div>
+</section>
+
+<section class="band contact" id="contact">
+<div class="wrap cgrid">
+<div>
+<h2>Начнём с ретро-анализа вашего архива</h2>
+<p class="lead">Передайте выгрузку показаний и журнал ремонтов за 1–2 года по одному участку. Через 2–4 недели покажем, какие отказы можно было предупредить и за сколько дней.</p>
+</div>
+<div class="ccard">
+<div><div class="k">Контактное лицо</div><div class="v">[Имя Фамилия], [должность]</div></div>
+<div><div class="k">Телефон</div><div class="v">[телефон]</div></div>
+<div><div class="k">E-mail</div><div class="v">[e-mail]</div></div>
+<p class="note" style="color:#9db3a6">Созвон 20 минут: покажем систему и обсудим, с какого участка начать.</p>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+<a class="brand" href="#top"><img src="logo.png" alt="">Qyran AI</a>
+<span>Прогноз отказов оборудования на 7 дней · Казахстан · 2026</span>
+</div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* fleet map: one real alert (A0083), the rest illustrative */
+const fleet=document.getElementById('fleet');
+let s=20260921;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const cells=[];
+for(let i=0;i<240;i++){const r=rnd();let c='';if(r>.985)c='l4';else if(r>.95)c='l3';else if(r>.7)c='l2';else if(r>.35)c='l1';cells.push(c)}
+cells[83]='hot';
+fleet.insertAdjacentHTML('beforeend',cells.map((c,i)=>`<div class="cell ${c}" title="A${String(i).padStart(4,'0')}"></div>`).join(''));
+
+/* explained alert, RU / KZ (texts from the product) */
+const T={
+ru:{who:'Вентилятор A0083',meta:'цех 3 · 21.09.2026',rl:'риск отказа за 7 дней',lvl:'высокий',cause:'расцентровка валов',do:'Что сделать:',act:'проверить центровку валов, муфту и затяжку креплений',src:'Прогноз модели на данных AI Hackathon Semey 2026. Чёрная метка — норма.',
+rows:[['вибрация 2x','2.52 мм/с','норма 0.13 · за неделю +1.82',2.52,.13,3],['вибрация (среднее)','2.53 мм/с','норма 0.27 · за неделю +1.80',2.53,.27,3],['температура муфты','83.0 °C','норма 59.3 · за неделю +17.8',83,59.3,100]]},
+kz:{who:'Желдеткіш A0083',meta:'3-цех · 21.09.2026',rl:'7 күнде істен шығу қаупі',lvl:'жоғары',cause:'біліктердің центрден ауытқуы',do:'Не істеу керек:',act:'біліктердің центрленуін, муфтаны және бекіткіштердің тартылуын тексеру',src:'AI Hackathon Semey 2026 деректеріндегі модель болжамы. Қара белгі — қалыпты мән.',
+rows:[['2x діріл','2.52 мм/с','қалыпты мәні 0.13 · аптада +1.82',2.52,.13,3],['діріл (орташа)','2.53 мм/с','қалыпты мәні 0.27 · аптада +1.80',2.53,.27,3],['муфта температурасы','83.0 °C','қалыпты мәні 59.3 · аптада +17.8',83,59.3,100]]}};
+const ex=document.getElementById('exAlert'),cmp=document.getElementById('cmp');
+const setLang=l=>{const d=T[l];
+ex.querySelectorAll('[data-t]').forEach(e=>{e.textContent=d[e.dataset.t]});
+cmp.innerHTML=d.rows.map(r=>`<div class="row"><div class="lbl"><span><b>${esc(r[0])}</b> ${esc(r[1])}</span><span>${esc(r[2])}</span></div><div class="trk"><div class="f" style="width:${r[3]/r[5]*100}%"></div><div class="nm" style="left:${r[4]/r[5]*100}%"></div></div></div>`).join('');
+document.getElementById('lRu').setAttribute('aria-pressed',l==='ru');document.getElementById('lKz').setAttribute('aria-pressed',l==='kz');
+ex.lang=l==='kz'?'kk':'ru'};
+document.getElementById('lRu').addEventListener('click',()=>setLang('ru'));
+document.getElementById('lKz').addEventListener('click',()=>setLang('kz'));
+setLang('ru');
+
+const F=[['Износ подшипника','высокочастотная вибрация, температура подшипника','осмотреть подшипник, провести вибродиагностику, подготовить замену'],
+['Дисбаланс ротора','вибрация на частоте вращения (1x)','проверить балансировку ротора и крепление вращающихся деталей'],
+['Расцентровка валов','вибрация 2x, температура муфты','проверить центровку валов, муфту и затяжку креплений'],
+['Потеря смазки','температура подшипника при обычной вибрации','добавить или заменить смазку подшипника, проверить уплотнения'],
+['Перегрев обмотки','температура обмотки','проверить охлаждение двигателя и изоляцию обмотки'],
+['Перегрузка','нагрузка, ток, температура обмотки','снизить нагрузку, проверить режим работы и нет ли заедания механизма'],
+['Кавитация насоса','падение давления и расхода, высокочастотная вибрация','проверить давление на входе насоса, уровень жидкости и фильтр на всасе']];
+const H1=['Неисправность','Признаки','Что сделать'];
+document.getElementById('faults').innerHTML=F.map(r=>'<tr>'+r.map((c,i)=>`<td data-l="${H1[i]}">${esc(c)}</td>`).join('')+'</tr>').join('');
+
+const M=[['AP прогноза риска (1.0 — идеал)',.878,.741],['macro-F1 вида неисправности',.911,.579],['AP на новом оборудовании без своей истории',.808,null]];
+document.getElementById('mets').innerHTML=M.map(m=>`<div class="met"><div class="lbl"><span>${esc(m[0])}${m[2]?` · бейзлайн ${m[2].toFixed(3)}`:''}</span><b>${m[1].toFixed(3)}</b></div><div class="mt"><div class="f" style="width:${m[1]*100}%"></div>${m[2]?`<div class="b" style="left:${m[2]*100}%"></div>`:''}</div></div>`).join('');
+
+const P=[['A0068 · редуктор',100,'износ подшипника','отказ: износ подшипника'],['A0127 · вентилятор',100,'потеря смазки','отказ: потеря смазки'],['A0097 · двигатель',99,'перегрев обмотки','отказ: перегрев обмотки'],['A0138 · насос',99,'кавитация насоса','отказ: кавитация насоса'],['A0069 · двигатель',97,'перегрев обмотки','отказ: перегрев обмотки'],['A0223 · вентилятор',96,'перегрев обмотки','отказ: перегрев обмотки'],['A0042 · насос',94,'потеря смазки','отказ: потеря смазки'],['A0229 · двигатель',69,'расцентровка валов','отказ: расцентровка валов'],['A0103 · вентилятор',48,'износ подшипника','без отказа'],['A0189 · двигатель',38,'перегрев обмотки','без отказа']];
+document.getElementById('top10').innerHTML=P.map(r=>{const f=r[3]!=='без отказа';return `<tr class="${f?'fail':''}"><td data-l="Агрегат">${esc(r[0])}</td><td class="num" data-l="Риск">${r[1]}%</td><td data-l="Прогноз">${esc(r[2])}</td><td class="${f?'hit':'miss'}" data-l="За 7 дней">${esc(r[3])}</td></tr>`}).join('');
+
+const S=[['Без интернета и облака','модель и приложения работают локально, без внешних API','Готово','p1'],['Объяснимость по закону об ИИ','каждая тревога объяснена числами, решение принимает человек','Готово','p1'],['Размещение у заказчика','сервер в сети завода, установка одной командой (Docker)','В пилоте','p2'],['Доступ к АСУ ТП','только чтение, сервер в DMZ, соединения по HTTPS','В пилоте','p2'],['Пользователи и роли','вход через учётные записи заказчика (Active Directory), роли, журнал действий','К контракту','p3']];
+const H2=['Требование','Как в Qyran AI','Статус'];
+document.getElementById('sec').innerHTML=S.map(r=>`<tr><td data-l="${H2[0]}">${esc(r[0])}</td><td data-l="${H2[1]}">${esc(r[1])}</td><td data-l="${H2[2]}"><span class="pill ${r[3]}">${esc(r[2])}</span></td></tr>`).join('');
+}
+</script>
+</body>
+</html>
