@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Приют «Я живой»</title>
+<meta name="description" content="Неофициальный сайт-проект о приюте для собак и кошек «Я живой» в Астане: питомцы, запись на визит, помощь приюту и советы хозяевам.">
+<meta name="theme-color" content="#1F3D2B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Я живой">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%235E8C45'/%3E%3Cg fill='%23fff' transform='translate(4 4)'%3E%3Cellipse cx='6' cy='10' rx='2.2' ry='2.8'/%3E%3Cellipse cx='10' cy='6' rx='2.2' ry='2.8'/%3E%3Cellipse cx='14.5' cy='6' rx='2.2' ry='2.8'/%3E%3Cellipse cx='18.3' cy='10' rx='2.2' ry='2.8'/%3E%3Cpath d='M12 11c-3 0-6 4.5-6 7 0 1.8 1.4 2.5 3 2.2 1.3-.3 2-.8 3-.8s1.7.5 3 .8c1.6.3 3-.4 3-2.2 0-2.5-3-7-6-7z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* Тёмная тема включается сразу, чтобы страница не мигала при загрузке */
+try { if (JSON.parse(localStorage.getItem("yz-theme")) === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
+/* Сайт открыт как установленное приложение: включаем вид приложения (нижнее меню) */
+try { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) document.documentElement.classList.add("is-app"); } catch (e) {}
+/* Пока страница открыта, телефон скачал новую версию приложения: класс has-update показывает плашку «Обновить».
+   Слушаем с самого начала, чтобы не пропустить. При первом запуске (в памяти ещё ничего нет) плашка не нужна */
+try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", function () { document.documentElement.classList.add("has-update"); }); } catch (e) {}
+</script>
+<style>
+/* ==========================================================
+   ОФОРМЛЕНИЕ. Цвета взяты из презентации «Проект про защиту животных».
+   Макет: тёмная обложка с фото, затем разделы на чередующемся фоне.
+   ========================================================== */
+:root{
+  --forest:#1F3D2B;      /* фирменный тёмно-зелёный */
+  --hero:#1F3D2B;        /* фон обложки, шапки и контактов */
+  --hero-2:#18301F;
+  --heading:#1F3D2B;     /* заголовки */
+  --ink:#1E2A22;         /* основной текст */
+  --muted:#5A6B5F;       /* второстепенный текст */
+  --leaf:#5E8C45;        /* зелёный акцент */
+  --link:#3F6B2B;
+  --amber:#D9902B;       /* оранжевый: главные кнопки */
+  --amber-soft:#FBEBD3;
+  --amber-ink:#8A5410;
+  --paper:#FBFCF9;       /* фон страницы */
+  --sprout:#EEF4EA;      /* фон чередующихся разделов */
+  --card:#FFFFFF;        /* карточки */
+  --chip:#EEF4EA;        /* метки и плашки */
+  --line:#D5E3CC;
+  --danger:#B0392B;
+  --shadow:0 6px 24px rgba(31,61,43,.10);
+  --shadow-lg:0 18px 50px rgba(31,61,43,.20);
+  --r:18px;
+  --display:"PT Serif",Cambria,Georgia,serif;
+  --body:"PT Sans",Calibri,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+/* Тёмная тема: те же роли, другие значения */
+:root[data-theme="dark"]{
+  --hero:#16291D; --hero-2:#0F1D15;
+  --heading:#EEF5EA; --ink:#DDE7DA; --muted:#A3B4A6;
+  --leaf:#8FBF73; --link:#A9D18F;
+  --amber-soft:#463412; --amber-ink:#F2C987;
+  --paper:#0F1A14; --sprout:#14231A; --card:#1A2B20; --chip:#24392B; --line:#2F4737;
+  --danger:#E58476;
+  --shadow:0 6px 24px rgba(0,0,0,.35);
+  --shadow-lg:0 18px 50px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 var(--body);-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);color:var(--heading);line-height:1.18;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:20px}
+p{margin:0}
+a{color:var(--link)}
+img{max-width:100%;display:block}
+button,input,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.note{font-size:14px;color:var(--muted)}
+/* Мелкие подписи над заголовками: тёмно-зелёные, чтобы читались (контраст не ниже 4,5:1) */
+.eyebrow{font:700 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--link)}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico.fill{fill:currentColor;stroke:none}
+.skip{position:absolute;left:-9999px;top:0;background:var(--amber);color:#1E2A22;padding:10px 16px;z-index:100;font-weight:700}
+.skip:focus{left:8px;top:8px}
+
+/* Кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font:700 16px var(--body);cursor:pointer;text-decoration:none;text-align:center;transition:transform .15s,background .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-amber{background:var(--amber);color:#1E2A22}
+.btn-amber:hover{background:#E6A245}
+.btn-green{background:#4F7A39;color:#fff}
+.btn-green:hover{background:#436A2F}
+.btn-ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #8DB07A}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+.btn-line{background:var(--card);color:var(--heading);box-shadow:inset 0 0 0 2px var(--line)}
+.btn-line:hover{box-shadow:inset 0 0 0 2px var(--leaf)}
+.wa{background:#25D366;color:#0B3D1F}
+.wa:hover{background:#3BE07A}
+.btn-sm{padding:9px 14px;font-size:14px}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
+.icon-btn{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;flex:none}
+.icon-btn:hover{background:rgba(255,255,255,.2)}
+.icon-btn.light{background:var(--chip);color:var(--heading)}
+
+/* Шапка */
+.unofficial{background:var(--amber-soft);color:var(--amber-ink);font-size:14px;text-align:center;padding:7px 16px}
+.topbar{position:sticky;top:0;z-index:30;background:var(--hero);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.topbar .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px var(--display);margin-right:auto}
+.logo .paw{width:36px;height:36px;border-radius:50%;background:#5E8C45;display:grid;place-items:center}
+.nav{display:flex;gap:2px}
+.nav a{color:#DCE9D5;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:15px;white-space:nowrap}
+.nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav a.active{color:#fff;box-shadow:inset 0 -2px 0 var(--amber)}
+.burger{display:none}
+
+/* Обложка */
+.hero{background-color:var(--hero);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%23ffffff' fill-opacity='.035'%3E%3Cg transform='translate(28 30) rotate(-18)'%3E%3Cellipse cx='6' cy='10' rx='2.6' ry='3.3'/%3E%3Cellipse cx='11' cy='5' rx='2.6' ry='3.3'/%3E%3Cellipse cx='17' cy='5' rx='2.6' ry='3.3'/%3E%3Cellipse cx='22' cy='10' rx='2.6' ry='3.3'/%3E%3Cpath d='M14 11c-4 0-7 5-7 8 0 2 2 3 4 2 1-.4 2-.8 3-.8s2 .4 3 .8c2 1 4 0 4-2 0-3-3-8-7-8z'/%3E%3C/g%3E%3Cg transform='translate(112 104) rotate(22)'%3E%3Cellipse cx='6' cy='10' rx='2.6' ry='3.3'/%3E%3Cellipse cx='11' cy='5' rx='2.6' ry='3.3'/%3E%3Cellipse cx='17' cy='5' rx='2.6' ry='3.3'/%3E%3Cellipse cx='22' cy='10' rx='2.6' ry='3.3'/%3E%3Cpath d='M14 11c-4 0-7 5-7 8 0 2 2 3 4 2 1-.4 2-.8 3-.8s2 .4 3 .8c2 1 4 0 4-2 0-3-3-8-7-8z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,var(--hero),var(--hero-2));color:#fff;padding:56px 0 72px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.08fr 1fr;gap:52px;align-items:center}
+.hero .eyebrow{color:#B9D6A6}
+.hero h1{color:#fff;font-size:clamp(36px,5.4vw,60px);margin-top:10px}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero .lead{color:#D5E3CC;font-size:19px;margin-top:16px;max-width:50ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.facts{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.fact{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;font-size:14px;color:#D5E3CC}
+.fact b{display:block;color:#fff;font-size:17px}
+.collage{position:relative;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:14px;aspect-ratio:1.1}
+.collage .pic{border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.collage .pic:first-child{grid-row:1/3}
+.pic img{width:100%;height:100%;object-fit:cover}
+.sticker{position:absolute;left:-18px;bottom:26px;background:var(--amber);color:#1E2A22;border-radius:16px;padding:12px 16px;font-size:13px;line-height:1.3;font-weight:700;transform:rotate(-4deg);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.sticker b{display:block;font:700 30px/1 var(--display)}
+
+/* Разделы */
+section.chapter{padding:72px 0}
+section.alt{background:var(--sprout)}
+.head{margin-bottom:26px;max-width:740px}
+.head h2,.split h2,.faq-grid h2,.story h2{margin-top:6px}
+.head p:not(.eyebrow){color:var(--muted);margin-top:10px}
+.lead-text{font-size:19px;margin-top:14px;max-width:60ch}
+.text{color:var(--muted);margin-top:12px;max-width:62ch}
+.sub{font-size:26px;margin:52px 0 6px}
+.mt{margin-top:22px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;margin-bottom:34px}
+.photo-frame{position:relative;aspect-ratio:4/3;margin:0 14px 14px 0}
+.photo-frame.wide{aspect-ratio:16/10}
+.photo-frame::before{content:"";position:absolute;inset:14px -14px -14px 14px;border-radius:26px;background:var(--amber);opacity:.9}
+.photo-frame img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:26px;box-shadow:var(--shadow)}
+.photo-pair{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:end}
+.photo-pair img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;box-shadow:var(--shadow)}
+.photo-pair img:last-child{aspect-ratio:1;margin-bottom:-22px}
+.card{background:var(--card);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+
+/* О приюте */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);border-top:4px solid var(--amber)}
+.tile b{display:block;font:700 30px/1.1 var(--display);color:var(--heading);font-variant-numeric:tabular-nums}
+.tile span{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+.timeline{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;position:relative}
+.timeline::before{content:"";position:absolute;left:8px;right:8px;top:7px;height:2px;background:var(--line)}
+.timeline li{position:relative;padding-top:28px;font-size:15px}
+.timeline li::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 4px var(--paper)}
+.timeline li:last-child::before{background:var(--amber)}
+.timeline b{display:block;font-family:var(--display);color:var(--heading);font-size:17px}
+.timeline span{color:var(--muted)}
+.sources{margin-top:22px}
+
+/* Каталог */
+.quiz-banner{display:flex;align-items:center;gap:18px;background:var(--card);border-radius:var(--r);padding:16px 20px;box-shadow:var(--shadow);margin-bottom:22px}
+.quiz-banner img{width:76px;height:76px;border-radius:50%;object-fit:cover;flex:none}
+.quiz-banner div{flex:1;min-width:0}
+.quiz-banner p{color:var(--muted);font-size:15px;margin-top:2px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 12px;flex:1 1 200px;max-width:280px;color:var(--muted)}
+.search:focus-within{border-color:var(--leaf)}
+.search input{border:0;background:transparent;padding:10px 0;font-size:16px;color:var(--ink);width:100%;outline:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 14px var(--body);cursor:pointer}
+.chip:hover{border-color:var(--leaf)}
+.chip[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#0F1A14}
+.sort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-left:auto;font-weight:400}
+.sort select{width:auto;padding:8px 10px;font-size:14px}
+.count{color:var(--muted);font-size:14px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.pet{background:var(--card);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;position:relative}
+.pet:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.pet .pic{aspect-ratio:4/3;cursor:pointer;overflow:hidden;border:0;padding:0;background:var(--chip);display:block;width:100%}
+.pet .pic img{transition:transform .4s}
+.pet:hover .pic img{transform:scale(1.05)}
+.pet .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pet h3{font-size:22px}
+.pet .meta{font-size:14px;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--chip);color:var(--heading)}
+.tag.urgent{background:var(--amber-soft);color:var(--amber-ink)}
+.badge{position:absolute;left:12px;top:12px;background:var(--amber);color:#1E2A22;font:700 12px var(--body);padding:4px 10px;border-radius:999px;pointer-events:none}
+.fav{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.94);cursor:pointer;display:grid;place-items:center;color:#B0392B;transition:transform .15s}
+.fav:hover{transform:scale(1.1)}
+.fav[aria-pressed="true"] .ico{fill:#B0392B}
+.pet .actions{margin-top:auto;display:flex;gap:8px;padding-top:6px}
+.pet .actions .btn{flex:1;padding-left:8px;padding-right:8px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.adopt{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:a}
+.adopt li{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px;position:relative;counter-increment:a}
+.adopt li::after{content:counter(a);position:absolute;right:16px;top:10px;font:700 44px/1 var(--display);color:var(--line)}
+.adopt .num{width:46px;height:46px;border-radius:50%;background:#5E8C45;color:#fff;display:grid;place-items:center;margin-bottom:6px}
+.adopt .num .ico{stroke:#fff}
+.adopt b{font:700 19px var(--display);color:var(--heading)}
+.adopt li>span:last-child{font-size:15px;color:var(--muted)}
+
+/* Формы */
+form{display:grid;gap:16px}
+label,legend{font-weight:700;font-size:15px}
+label{display:grid;gap:6px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{margin-bottom:8px;display:flex;align-items:center;gap:8px;padding:0}
+legend i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--forest);color:#fff;font-size:13px}
+:root[data-theme="dark"] legend i{background:var(--leaf);color:#0F1A14}
+input,select{font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+input:focus,select:focus{border-color:var(--leaf);outline:none}
+input[type="checkbox"]{width:18px;height:18px;accent-color:#5E8C45;flex:none}
+.fields{display:grid;gap:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--danger);font-size:14px;min-height:1.2em;font-weight:700}
+.done{background:var(--chip);border-radius:12px;padding:16px;display:none;margin-top:16px}
+.done.show{display:block}
+.done p{margin-top:6px}
+.done .btn{margin-top:12px}
+
+/* Запись на визит */
+.visit{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day,.slot{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;font:700 14px var(--body);color:var(--ink)}
+.day:hover,.slot:not(:disabled):hover{border-color:var(--leaf)}
+.day small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.day[aria-pressed="true"],.slot[aria-pressed="true"]{background:var(--forest);border-color:var(--forest);color:#fff}
+.day[aria-pressed="true"] small{color:#D5E3CC}
+:root[data-theme="dark"] .day[aria-pressed="true"],:root[data-theme="dark"] .slot[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#0F1A14}
+:root[data-theme="dark"] .day[aria-pressed="true"] small{color:#0F1A14}
+.slot:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.slots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.side{display:grid;gap:20px}
+.ticket{border:2px dashed var(--leaf);border-radius:14px;padding:16px;background:var(--chip);display:grid;gap:4px;margin-top:12px}
+.ticket b{font:700 20px var(--display);color:var(--heading)}
+.ticket.small b{font-size:17px}
+.ticket .btn{justify-self:start;margin-top:6px}
+.saved{display:grid;gap:8px;margin-top:4px;font-size:14px;color:var(--muted)}
+.saved .ticket{color:var(--ink)}
+.rules{display:grid;gap:8px;margin:10px 0;padding-left:20px;font-size:15px}
+
+/* Помощь */
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.way{display:flex;flex-direction:column;gap:12px}
+.way p{color:var(--muted);font-size:15px}
+.way>.btn,.way .stack{margin-top:auto}
+.stack{display:grid;gap:10px}
+.needs,.checks{display:flex;flex-wrap:wrap;gap:8px}
+.need,.checks label{display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:400;cursor:pointer}
+.need:has(input:checked),.checks label:has(input:checked){box-shadow:inset 0 0 0 2px var(--leaf)}
+
+/* История Джека */
+.story{background:linear-gradient(160deg,var(--hero),var(--hero-2));color:#D5E3CC;padding:72px 0}
+.story h2{color:#fff}
+.story .eyebrow{color:#B9D6A6}
+.story .lead-text{color:#fff}
+.story .text,.story .note{color:#C5D6C0}
+.story .note{margin-top:16px}
+.story a{color:#F0C98A}
+.story-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
+.quote-card{margin:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:28px;position:relative;overflow:hidden}
+.big-paw{position:absolute;right:-20px;top:-20px;width:150px;height:150px;color:rgba(255,255,255,.06)}
+.quote-card blockquote{margin:0;font:700 26px/1.3 var(--display);color:#fff;position:relative}
+.quote-card figcaption{margin-top:10px;font-size:14px;color:#B9D6A6}
+.path{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px;color:#C5D6C0}
+.path li{border-top:3px solid var(--amber);padding-top:8px}
+.path b{display:block;font:700 22px var(--display);color:#fff}
+
+/* Если нашли животное */
+.sos{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.sos span{background:var(--card);border-radius:12px;padding:8px 14px;font-size:14px;box-shadow:var(--shadow);border-left:4px solid var(--danger)}
+.sos b{font:700 20px var(--display);color:var(--heading);margin-right:4px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.steps li{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);counter-increment:s}
+.steps li::before{content:counter(s);width:38px;height:38px;border-radius:50%;background:var(--amber);color:#1E2A22;display:grid;place-items:center;font:700 18px var(--display);margin-bottom:10px}
+.steps p{color:var(--muted);margin-top:6px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.list{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+.dont li::marker{color:var(--danger)}
+.do li::marker{color:var(--leaf)}
+
+/* Полоса с цитатой */
+.band{position:relative;color:#fff;text-align:center;padding:84px 0;overflow:hidden;background:#18301F}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;opacity:.45}
+.band .wrap{position:relative}
+.band blockquote{margin:0 auto;max-width:22ch;font:700 clamp(26px,4vw,42px)/1.25 var(--display);text-wrap:balance;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.band p{margin-top:14px;font-size:15px;color:#E3EEDC;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+
+/* Хозяевам */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pillar{background:var(--sprout);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px}
+:root[data-theme="dark"] .pillar{background:var(--card)}
+.ico-wrap{width:46px;height:46px;border-radius:50%;background:#5E8C45;color:#fff;display:grid;place-items:center}
+.pillar p{color:var(--muted);font-size:15px}
+.pillar .when{margin-top:auto;font-size:14px;font-weight:700;color:var(--heading);border-top:1px solid var(--line);padding-top:10px}
+.table-box{overflow-x:auto;margin-top:32px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.table-box table{min-width:560px}
+caption{text-align:left;padding:16px 18px 10px;font:700 20px var(--display);color:var(--heading)}
+th,td{text-align:left;padding:10px 18px;border-top:1px solid var(--line);vertical-align:top}
+th{background:var(--chip);font-size:14px}
+.table-box td:first-child{font-weight:700;white-space:nowrap}
+.ready{display:grid;grid-template-columns:1fr 240px;gap:28px;align-items:center;margin-top:32px}
+.ready-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-top:14px}
+.ready-list label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer}
+.ready-list input{margin-top:3px}
+.ready-result{text-align:center;display:grid;gap:12px;justify-items:center;font-size:15px}
+.ring{--p:0;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--leaf) calc(var(--p)*1%),var(--chip) 0);display:grid;place-items:center}
+.ring span{width:100px;height:100px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 28px var(--display);color:var(--heading)}
+.myths{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:16px}
+.myth{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px}
+.myth .q{font:700 18px var(--display);color:var(--heading)}
+.myth .vote{display:flex;gap:8px;margin-top:auto}
+.myth .vote button{flex:1}
+.myth .vote .picked.ok{background:var(--chip);box-shadow:inset 0 0 0 2px var(--leaf)}
+.myth .vote .picked.no{background:var(--amber-soft);box-shadow:inset 0 0 0 2px var(--amber)}
+.myth .a{display:none;border-radius:10px;padding:12px;background:var(--chip);font-size:15px}
+.myth.open .a{display:block}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--link)}
+.verdict.no{color:var(--amber-ink)}
+.score{margin-top:16px;font-weight:700;color:var(--heading)}
+
+/* Вопросы */
+.faq-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:32px;align-items:start}
+.faq{display:grid;gap:10px;margin-top:22px}
+details{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:0 18px}
+summary{cursor:pointer;font-weight:700;padding:16px 26px 16px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:0;top:11px;font:400 26px/1 var(--body);color:var(--leaf);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 16px;color:var(--muted)}
+.ask{display:grid;gap:10px;justify-items:start;position:sticky;top:90px}
+.ask .big{width:40px;height:40px;color:var(--leaf)}
+.ask p{color:var(--muted);font-size:15px}
+
+/* Контакты и подвал */
+.contacts{background:var(--hero);color:#D5E3CC;padding:64px 0}
+.contacts h2{color:#fff;margin-top:6px}
+.contacts .eyebrow{color:#B9D6A6}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}
+.cgrid>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:18px;font-size:15px}
+.cgrid .ico{color:#F0C98A;width:26px;height:26px}
+.cgrid b{display:block;color:#fff;font:700 19px var(--display);margin:8px 0 6px}
+.cgrid a,footer a{color:#F0C98A}
+.dim{color:#A9BDA6;font-size:14px}
+footer{background:var(--hero-2);color:#B9CDB8;padding:22px 0;font-size:14px}
+footer p+p{margin-top:6px}
+
+/* Кнопка «наверх» и всплывающее сообщение */
+.to-top{position:fixed;right:18px;bottom:18px;width:48px;height:48px;border-radius:50%;border:0;background:var(--amber);color:#1E2A22;cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow-lg);z-index:25}
+.to-top[hidden]{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1E2A22;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Окна */
+dialog{border:0;border-radius:22px;padding:0;color:var(--ink);background:var(--card);width:calc(100% - 28px);max-height:calc(100% - 28px);overflow:auto;box-shadow:var(--shadow-lg)}
+dialog::backdrop{background:rgba(10,20,14,.7)}
+#petDialog{max-width:900px}
+#quizDialog{max-width:600px}
+.dlg-close{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:0;background:var(--card);color:var(--heading);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.25);z-index:2}
+.dlg-grid{display:grid;grid-template-columns:1fr 1.1fr}
+.dlg-photo{background:var(--chip);display:flex;flex-direction:column}
+.dlg-photo .pic{flex:1;min-height:300px}
+.dlg-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px;color:var(--muted)}
+.dlg-body{padding:26px;display:grid;gap:12px;align-content:start}
+.dlg-body h2{font-size:32px;padding-right:40px}
+.dlg-body .meta{color:var(--muted)}
+.dlg-body th{width:44%}
+.dlg-body td,.dlg-body th{padding:8px 12px}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.dlg-actions .btn-amber{flex:1 1 100%}
+.dlg-actions .btn-line{flex:1}
+.quiz{padding:30px 28px 24px;display:grid;gap:16px}
+.bar{height:8px;border-radius:99px;background:var(--chip);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--amber);border-radius:99px;transition:width .3s}
+.quiz h2{font-size:26px;padding-right:36px}
+.quiz-options{display:grid;gap:10px}
+.quiz-options button{text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px 16px;font:700 16px var(--body);cursor:pointer}
+.quiz-options button:hover{border-color:var(--leaf);background:var(--chip)}
+.quiz-result{display:grid;gap:12px}
+.match{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;background:var(--chip);border-radius:16px;padding:10px;border:2px solid transparent;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.match:hover{border-color:var(--leaf)}
+.match>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.match img{width:84px;height:84px;border-radius:12px;object-fit:cover}
+.match b{font:700 19px var(--display);color:var(--heading)}
+.match small{display:block;color:var(--muted);font-size:14px}
+.match .pct{font:700 22px var(--display);color:var(--link);padding-right:6px;text-align:right}
+.match .pct small{font:400 12px var(--body)}
+.quiz-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+/* Планшет */
+@media (max-width:1120px){
+  .burger{display:grid}
+  .nav{display:none;position:absolute;left:0;right:0;top:64px;background:var(--hero);flex-direction:column;padding:8px 20px 16px;box-shadow:0 12px 24px rgba(0,0,0,.3)}
+  .nav.open{display:flex}
+  .nav a{padding:12px 8px;font-size:17px}
+  .nav a.active{box-shadow:inset 3px 0 0 var(--amber)}
+}
+@media (max-width:980px){
+  .hero .wrap,.visit,.split,.story-grid,.faq-grid{grid-template-columns:1fr}
+  .hero{padding:44px 0 60px}
+  .collage{max-width:520px}
+  .sticker{left:8px}
+  .tiles,.pillars,.adopt{grid-template-columns:1fr 1fr}
+  .ways{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .cgrid{grid-template-columns:1fr 1fr}
+  .timeline{grid-template-columns:1fr;gap:0;padding-left:6px}
+  .timeline::before{left:13px;right:auto;top:8px;bottom:8px;width:2px;height:auto}
+  .timeline li{padding:0 0 18px 36px}
+  .timeline li::before{left:0;top:4px}
+  .ready{grid-template-columns:1fr}
+  .ask{position:static}
+  .split{gap:28px}
+  .photo-frame,.photo-pair{max-width:560px}
+  .dlg-grid{grid-template-columns:1fr}
+  .dlg-photo .pic{min-height:0;aspect-ratio:4/3}
+}
+/* Телефон */
+@media (max-width:600px){
+  body{font-size:16px}
+  section.chapter,.story,.contacts{padding:52px 0}
+  .cta-top{display:none}
+  .tiles,.pillars,.adopt,.steps,.two,.cgrid,.row2,.ready-list{grid-template-columns:1fr}
+  .days,.slots{grid-template-columns:repeat(4,1fr)}
+  .table-box table{min-width:0}
+  th,td{padding:8px 10px}
+  caption{padding:14px 10px 8px}
+  .table-box td:first-child{white-space:normal}
+  .sort{margin-left:0;width:100%}
+  .sort select{flex:1}
+  .search{max-width:none;flex-basis:100%}
+  .quiz-banner{flex-wrap:wrap}
+  .quiz-banner .btn{width:100%}
+  .card{padding:18px}
+  .match{grid-template-columns:64px 1fr auto}
+  .match img{width:64px;height:64px}
+  .dlg-body{padding:20px}
+  .dlg-actions .btn-line{flex:1 1 100%}
+  .band{padding:60px 0}
+  .path{font-size:12px}
+}
+
+/* ==========================================================
+   ПРИЛОЖЕНИЕ: кнопка установки, нижнее меню, плашки «нет интернета» и «новая версия».
+   Класс is-app у страницы появляется, когда сайт открыт
+   как установленное приложение (с главного экрана телефона).
+   ========================================================== */
+
+/* Вырезы экрана у новых телефонов: текст не заходит под «чёлку» */
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+
+/* Плашки под шапкой: «Нет интернета» и «Вышла новая версия» (если видны обе, они стоят друг под другом) */
+.app-bars{position:sticky;top:64px;z-index:29}
+.offline-bar{display:flex;align-items:center;justify-content:center;gap:8px;background:#5A3B0C;color:#FCE8C8;font-size:14px;line-height:1.35;padding:8px 16px}
+.offline-bar .ico{width:18px;height:18px}
+.update-bar{display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;background:var(--sprout);color:var(--heading);border-bottom:1px solid var(--line);font-size:15px;font-weight:700;line-height:1.35;padding:8px 16px;text-align:center}
+.has-update .update-bar{display:flex}
+.update-bar .btn{padding:7px 16px}
+
+/* Предложение установить приложение */
+.app-banner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:460px;margin:0 auto;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);transform:translateY(calc(100% + 40px));transition:transform .35s ease}
+.app-banner.show{transform:none}
+.app-banner img{width:48px;height:48px;border-radius:12px;flex:none}
+.app-banner p{min-width:0;font-size:14px;line-height:1.3;color:var(--muted)}
+.app-banner b{display:block;color:var(--heading);font-size:16px}
+.app-banner .btn{grid-column:1/-1}
+.app-banner .icon-btn{width:36px;height:36px;background:var(--chip);color:var(--heading);align-self:start}
+
+/* Окно с инструкцией по установке */
+#installDialog{max-width:520px}
+.install-body{padding:26px;display:grid;gap:14px}
+.install-body>img{width:64px;height:64px;border-radius:16px}
+.install-body h2{font-size:26px;padding-right:44px}
+.install-os{background:var(--sprout);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.install-os h3{font-size:17px;margin-bottom:6px}
+.install-os ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.install-os .ico{width:19px;height:19px;vertical-align:-4px;color:var(--link)}
+.install-qr{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:14px;padding:14px}
+.install-qr .qr{width:132px;height:132px;flex:none;background:#fff;border-radius:8px;overflow:hidden}
+.install-qr .qr svg{display:block;width:100%;height:100%}
+.install-qr p{font-size:15px;color:var(--muted)}
+.install-qr b{display:block;color:var(--heading);font-size:17px;margin-bottom:2px}
+.install-qr a{display:inline-block;margin-top:6px}
+
+/* Нижнее меню: только в установленном приложении на телефоне */
+.tabbar{display:none}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border:0;border-radius:12px;background:none;color:var(--muted);font:700 12px var(--body);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.tabbar .ico{width:24px;height:24px}
+.tabbar a.active{color:var(--link);background:var(--chip)}
+@media (max-width:760px){
+  .is-app .tabbar{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 22px rgba(31,61,43,.10);padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .is-app body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .is-app .to-top{bottom:calc(82px + env(safe-area-inset-bottom))}
+  .is-app .toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<!-- Набор значков: рисуются один раз, используются по всему сайту -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="6" cy="10" rx="2.2" ry="2.8"/><ellipse cx="10" cy="6" rx="2.2" ry="2.8"/><ellipse cx="14.5" cy="6" rx="2.2" ry="2.8"/><ellipse cx="18.3" cy="10" rx="2.2" ry="2.8"/><path d="M12 11c-3 0-6 4.5-6 7 0 1.8 1.4 2.5 3 2.2 1.3-.3 2-.8 3-.8s1.7.5 3 .8c1.6.3 3-.4 3-2.2 0-2.5-3-7-6-7z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-syringe" viewBox="0 0 24 24"><path d="M18 2l4 4M15 5l4 4M10 10l4 4M3 21l3-3M7 13l8-8 4 4-8 8H7z"/></symbol>
+  <symbol id="i-leash" viewBox="0 0 24 24"><circle cx="7" cy="6" r="3"/><path d="M7 9v4l5 3 5-3M17 13v8M7 13v8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="unofficial">Неофициальный сайт-проект о приюте «Я живой» (Астана). Анкеты питомцев примерные.</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="logo" href="#top"><span class="paw"><svg width="20" height="20" fill="#fff"><use href="#i-paw"/></svg></span>Я живой</a>
+    <nav class="nav" id="nav" aria-label="Разделы сайта">
+      <a href="#o-priyute">О приюте</a>
+      <a href="#pitomcy">Питомцы</a>
+      <a href="#vizit">Визит</a>
+      <a href="#pomoshch">Помочь</a>
+      <a href="#nashli">Нашли животное</a>
+      <a href="#hozyaevam">Хозяевам</a>
+      <a href="#faq">Вопросы</a>
+      <a href="#kontakty">Контакты</a>
+    </nav>
+    <button class="icon-btn" id="themeBtn" aria-label="Включить тёмную тему" title="Тёмная тема"><svg class="ico"><use href="#i-moon"/></svg></button>
+    <a class="btn btn-amber btn-sm cta-top" href="#vizit">Записаться</a>
+    <button class="icon-btn burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="nav"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ОБЛОЖКА -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Приют для собак и кошек · Астана</p>
+      <h1>Они живые. И каждый ждёт <em>своего человека</em></h1>
+      <p class="lead">Познакомьтесь с питомцами приюта «Я живой», запишитесь на визит или помогите кормом, временем и репостом.</p>
+      <div class="cta">
+        <a class="btn btn-amber" href="#pitomcy">Выбрать питомца</a>
+        <a class="btn btn-ghost" href="#pomoshch">Помочь приюту</a>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>с 2019 года</b>спасает животных</div>
+        <div class="fact"><b>11:00–18:00</b>открыт каждый день</div>
+        <div class="fact"><b>4,9 из 5</b>оценка в 2ГИС</div>
+      </div>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <div class="pic"><img src="img/hero1.webp" alt=""></div>
+      <div class="pic"><img src="img/hero2.webp" alt=""></div>
+      <div class="pic"><img src="img/hero3.webp" alt=""></div>
+      <div class="sticker"><b>262</b>питомца жили в приюте<br>в марте 2023 года<br>(новее данных нет)</div>
+    </div>
+  </div>
+</section>
+
+<!-- О ПРИЮТЕ -->
+<section class="chapter" id="o-priyute">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow">О приюте</p>
+        <h2>Частный приют, который держится на людях</h2>
+        <p class="lead-text">«Я живой» помогает бездомным собакам и кошкам Астаны, попавшим в экстренную ситуацию. Здесь их лечат, кормят и ищут им дом. Приют основала Елизавета Липисей в феврале 2019 года.</p>
+        <p class="text">Приют не получает денег от государства: он живёт на пожертвования и помощь спонсоров. У него есть своя небольшая ветклиника, где проводят большинство операций. Двери открыты для гостей: можно прийти, познакомиться с животными и погулять с собаками.</p>
+      </div>
+      <div class="photo-frame">
+        <img src="img/about.webp" alt="Две собаки бегут по дорожке навстречу человеку">
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><b>2019</b><span>год, когда открылся приют</span></div>
+      <div class="tile"><b>160 и 102</b><span>кошки и собаки жили в приюте в марте 2023 года</span></div>
+      <div class="tile"><b>180</b><span>стерилизаций предусмотрел грант фонда Брижит Бардо в 2020 году</span></div>
+      <div class="tile"><b>4,9 из 5</b><span>оценка в 2ГИС по 760 оценкам (декабрь 2026)</span></div>
+    </div>
+
+    <ol class="timeline" aria-label="История приюта">
+      <li><b>Февраль 2019</b><span>Елизавета Липисей открывает приют. В первый год он несколько раз переезжает.</span></li>
+      <li><b>2020</b><span>Приют обосновывается на нынешнем месте.</span></li>
+      <li><b>Декабрь 2020</b><span>Грант фонда Брижит Бардо: кухня для животных, автомобиль, ветклиника и стерилизация.</span></li>
+      <li><b>Февраль 2021</b><span>Пёс Джек, которого нашли с тяжёлыми травмами, уезжает домой.</span></li>
+      <li><b>Апрель 2021</b><span>На встрече с депутатом Даригой Назарбаевой Елизавета Липисей говорит, что работа приютов в Казахстане не прописана в законе, и просит господдержки, например земли для приютов.</span></li>
+      <li><b>Март 2022</b><span>В приюте около 200 животных, собак и кошек примерно поровну. Работают пять сотрудников и приходящий ветеринар. За неделю 2–3 питомца уезжают домой, а 5–6 новых поступают.</span></li>
+      <li><b>Март 2023</b><span>Приюту четыре года. В нём живут 160 кошек и 102 собаки.</span></li>
+      <li><b>Сентябрь 2023</b><span>Приют на улице Аккорган, 5в, открыт для гостей каждый день с 11:00 до 18:00.</span></li>
+      <li><b>2026</b><span>Приют продолжает работу. В 2ГИС у него 4,9 из 5 по 760 оценкам, и в 2026 году он сам отвечает на отзывы посетителей. Более свежих открытых данных о числе животных нет: последние опубликованы в марте 2023 года.</span></li>
+    </ol>
+    <p class="note sources">Источники: <a href="https://astanatimes.com/2023/03/i-am-alive-animal-shelter-beacon-of-hope-for-stray-dogs-and-cats-in-astana/" rel="noopener">The Astana Times</a> (март 2023), <a href="https://newtimes.kz/zhizn/122099-grant-ot-fonda-bridzhit-bardo-poluchil-priiut-dlia-bezdomnykh-zhivotnykh-v-nur-sultane" rel="noopener">NewTimes.kz</a> (декабрь 2020), <a href="https://forbes.kz/articles/dariga_nazarbaeva_posetila_priyutyi_dlya_jivotnyih" rel="noopener">Forbes Kazakhstan</a> (апрель 2021), <a href="https://el.kz/ru/news/obshestvo/lyudi_obrashchayutsya_k_nam-_kogda_nakhodyat_zhivotnykh_na_ulitse/" rel="noopener">El.kz</a> (март 2022), <a href="https://sxodim.com/astana/article/4-priyuta-dlya-zhivotnyh-v-astane" rel="noopener">Sxodim</a> (сентябрь 2023), <a href="https://2gis.kz/astana/firm/70000001057421744/tab/reviews" rel="noopener">2ГИС</a> (декабрь 2026).</p>
+  </div>
+</section>
+
+<!-- ПИТОМЦЫ -->
+<section class="chapter alt" id="pitomcy">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Каталог</p>
+      <h2>Питомцы ищут дом</h2>
+      <p>Нажмите на фото, чтобы открыть анкету с историей, характером и здоровьем питомца.</p>
+    </div>
+
+    <div class="quiz-banner">
+      <img src="img/quiz.webp" alt="">
+      <div>
+        <h3>Не знаете, кого выбрать?</h3>
+        <p>Ответьте на шесть вопросов, и сайт подберёт питомцев под ваш дом и характер.</p>
+      </div>
+      <button class="btn btn-amber" id="quizOpen">Подобрать питомца</button>
+    </div>
+
+    <div class="tools">
+      <label class="search" for="search">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="Поиск по кличке" aria-label="Поиск по кличке">
+      </label>
+      <div class="chips" role="group" aria-label="Фильтр каталога">
+        <button class="chip" data-f="all" aria-pressed="true">Все</button>
+        <button class="chip" data-f="dog" aria-pressed="false">Собаки</button>
+        <button class="chip" data-f="cat" aria-pressed="false">Кошки</button>
+        <button class="chip" data-f="young" aria-pressed="false">До 1 года</button>
+        <button class="chip" data-f="urgent" aria-pressed="false">Срочно</button>
+        <button class="chip" data-f="fav" aria-pressed="false">♥ Избранное <span id="favCount"></span></button>
+      </div>
+      <label class="sort" for="sort">Сначала
+        <select id="sort">
+          <option value="default">как в приюте</option>
+          <option value="urgent">кому дом нужен срочно</option>
+          <option value="young">самые младшие</option>
+          <option value="old">самые старшие</option>
+          <option value="name">по алфавиту</option>
+        </select>
+      </label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="catalog"></div>
+    <p class="note" style="margin-top:18px">Анкеты примерные, фото взяты с бесплатного фотостока Unsplash. Настоящих питомцев смотрите в Instagram приюта <a href="https://www.instagram.com/i_am_alive_shelter" rel="noopener">@i_am_alive_shelter</a>.</p>
+
+    <h3 class="sub">Как забрать питомца домой</h3>
+    <ol class="adopt">
+      <li><span class="num"><svg class="ico"><use href="#i-chat"/></svg></span><b>Собеседование</b><span>Короткий разговор о ваших условиях жизни и отношении к животным.</span></li>
+      <li><span class="num"><svg class="ico fill"><use href="#i-paw"/></svg></span><b>Знакомство</b><span>Приезжаете в приют и выбираете питомца, с которым возникла симпатия.</span></li>
+      <li><span class="num"><svg class="ico"><use href="#i-doc"/></svg></span><b>Договор</b><span>Подписываете с приютом договор о передаче животного.</span></li>
+      <li><span class="num"><svg class="ico"><use href="#i-camera"/></svg></span><b>Фото и видео</b><span>Два-три месяца присылаете приюту новости о питомце. Если что-то пойдёт не так, его заберут обратно.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ЗАПИСЬ НА ВИЗИТ -->
+<section class="chapter" id="vizit">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Бронирование</p>
+      <h2>Запишитесь на визит в приют</h2>
+      <p>Приют открыт каждый день с 11:00 до 18:00. Выберите день и время: заявка отправится в WhatsApp приюта, а визит подтвердит сотрудник.</p>
+    </div>
+    <div class="visit">
+      <div class="card">
+        <form id="visitForm" novalidate>
+          <fieldset><legend><i>1</i>Выберите день</legend><div class="days" id="days"></div></fieldset>
+          <fieldset><legend><i>2</i>Выберите время</legend><div class="slots" id="slots"></div><p class="note" id="slotHint" aria-live="polite"></p></fieldset>
+          <fieldset><legend><i>3</i>Расскажите о визите</legend>
+            <div class="fields">
+              <div class="row2">
+                <label for="vGoal">Цель визита
+                  <select id="vGoal">
+                    <option value="meet">Познакомиться с питомцем</option>
+                    <option value="walk">Погулять с собаками</option>
+                    <option value="bring">Привезти корм или вещи</option>
+                    <option value="tour">Экскурсия для класса</option>
+                  </select>
+                </label>
+                <label for="vPeople">Сколько человек придёт
+                  <input id="vPeople" type="number" min="1" max="30" value="1" inputmode="numeric">
+                </label>
+              </div>
+              <label for="vPet" id="vPetWrap">С кем хотите познакомиться<select id="vPet"></select></label>
+              <div class="row2">
+                <label for="vName">Ваше имя<input id="vName" autocomplete="name"></label>
+                <label for="vPhone">Телефон<input id="vPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 000 00 00"></label>
+              </div>
+              <label for="vNote">Комментарий, если нужен<input id="vNote" maxlength="120" placeholder="Например: приедем с ребёнком 8 лет"></label>
+            </div>
+          </fieldset>
+          <p class="err" id="visitErr" role="alert"></p>
+          <button class="btn btn-amber" type="submit">Записаться на визит</button>
+        </form>
+        <div class="done" id="visitDone" role="status"></div>
+      </div>
+      <div class="side">
+        <div class="card">
+          <h3>Ваша запись</h3>
+          <div class="ticket" id="preview"></div>
+          <h3 class="mt">Сохранённые записи</h3>
+          <div id="myVisits" class="saved"></div>
+        </div>
+        <div class="card">
+          <h3>Советы перед визитом</h3>
+          <ol class="rules">
+            <li>Приходите вовремя. Если планы изменились, предупредите в WhatsApp.</li>
+            <li>Детям лучше приходить вместе со взрослыми.</li>
+            <li>Наденьте одежду и обувь, которые не жалко испачкать.</li>
+            <li>Не кормите животных без разрешения сотрудника.</li>
+            <li>Собаку для прогулки подбирает сотрудник: по характеру и силам.</li>
+          </ol>
+          <p class="note">Это общие советы. Точные правила подскажут в приюте.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ПОМОЧЬ ПРИЮТУ -->
+<section class="chapter alt" id="pomoshch">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow">Помощь</p>
+        <h2>Помочь приюту может каждый</h2>
+        <p class="lead-text">Приют существует только благодаря неравнодушным людям. Помогать можно вещами, временем, деньгами или репостом: выберите то, что вам по силам.</p>
+      </div>
+      <div class="photo-pair">
+        <img src="img/walk.webp" alt="Человек гуляет с собакой на поводке">
+        <img src="img/hand.webp" alt="Рука гладит щенка">
+      </div>
+    </div>
+    <div class="ways">
+      <div class="card way">
+        <h3>Привезти нужное</h3>
+        <p>Отметьте, что можете привезти. Приют ответит, когда удобно принять помощь.</p>
+        <div class="needs" id="needs"></div>
+        <p class="err" id="needsErr" role="alert"></p>
+        <a class="btn btn-amber" id="needsBtn" href="#pomoshch" rel="noopener">Отправить список в WhatsApp</a>
+      </div>
+      <div class="card way">
+        <h3>Стать волонтёром</h3>
+        <p>Волонтёры гуляют с собаками и рассказывают о приюте в соцсетях. Убирать вольеры и лечить животных не нужно: это делают сотрудники.</p>
+        <form id="volForm" novalidate>
+          <div class="row2">
+            <label for="volName">Имя<input id="volName" autocomplete="name"></label>
+            <label for="volAge">Возраст<input id="volAge" type="number" min="7" max="99" inputmode="numeric"></label>
+          </div>
+          <div class="checks">
+            <label><input type="checkbox" name="help" value="гулять с собаками"> Гулять с собаками</label>
+            <label><input type="checkbox" name="help" value="рассказывать о приюте в соцсетях"> Рассказывать в соцсетях</label>
+            <label><input type="checkbox" name="help" value="фотографировать питомцев"> Фотографировать</label>
+            <label><input type="checkbox" name="help" value="привозить помощь на машине"> Помочь с машиной</label>
+          </div>
+          <p class="err" id="volErr" role="alert"></p>
+          <button class="btn btn-green" type="submit">Хочу помогать</button>
+        </form>
+        <div class="done" id="volDone" role="status"></div>
+      </div>
+      <div class="card way">
+        <h3>Деньгами или репостом</h3>
+        <p>Деньги идут на корм, лечение и стерилизацию. Реквизиты приют присылает сам. Переводите только по ним.</p>
+        <p>Репост анкеты в сторис помогает питомцу быстрее найти дом и не стоит ни тенге.</p>
+        <div class="stack">
+          <a class="btn btn-line" id="donateLink" href="https://wa.me/77020299141" rel="noopener">Спросить реквизиты</a>
+          <a class="btn btn-line" href="https://www.instagram.com/i_am_alive_shelter" rel="noopener">Открыть Instagram приюта</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ИСТОРИЯ ДЖЕКА -->
+<section class="story" id="istoriya">
+  <div class="wrap">
+    <div class="story-grid">
+      <div>
+        <p class="eyebrow">Настоящая история из приюта</p>
+        <h2>Джек, который заново научился ходить</h2>
+        <p class="lead-text">В 2020 году Джека нашли на стройке: маленького, с тяжёлыми травмами лап. В приюте ему оказали первую помощь и начали собирать деньги на лечение. Джек боялся людей и прятался по углам.</p>
+        <p class="text">Он прожил в приюте около года. В феврале 2021 года у Джека появилась хозяйка. Чтобы пёс начал ей доверять, понадобилось около двух месяцев: встречи каждую неделю, совместные прогулки и угощения. После операции Джек снова ходит на всех четырёх лапах, носит на прогулках мягкие ботиночки и дружит с тремя кошками.</p>
+        <p class="note">Пересказ статьи <a href="https://sxodim.com/astana/article/davay-pomozhem-istoriya-dzheka" rel="noopener">«Давай поможем: история Джека»</a>, Sxodim, 15 февраля 2023 года.</p>
+      </div>
+      <figure class="quote-card">
+        <svg class="big-paw" fill="currentColor"><use href="#i-paw"/></svg>
+        <blockquote>«Ни разу не пожалела, что его взяла».</blockquote>
+        <figcaption>хозяйка Джека</figcaption>
+        <ul class="path">
+          <li><b>2020</b>найден на стройке</li>
+          <li><b>1 год</b>в приюте</li>
+          <li><b>2021</b>уехал домой</li>
+        </ul>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ЕСЛИ НАШЛИ ЖИВОТНОЕ -->
+<section class="chapter" id="nashli">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow">Инструкция</p>
+        <h2>Если вы нашли животное</h2>
+        <p class="lead-text">Главное правило: сначала безопасность, ваша и животного. Дальше действуйте по шагам.</p>
+        <div class="sos">
+          <span><b>112</b> спасатели</span>
+          <span><b>109</b> акимат: стаи собак</span>
+          <span><b>102</b> полиция: жестокость</span>
+        </div>
+      </div>
+      <div class="photo-frame wide">
+        <img src="img/street.webp" alt="Бездомная кошка сидит на городской улице">
+      </div>
+    </div>
+    <ol class="steps">
+      <li><h3>Оцените обстановку</h3><p>Не подходите к собаке, которая рычит или защищает щенков. Если вам меньше 18 лет, позовите взрослого.</p></li>
+      <li><h3>Проверьте, чьё оно</h3><p>Ошейник и ухоженная шерсть говорят о том, что питомец потерялся. Чип проверят в ветклинике.</p></li>
+      <li><h3>Покажите врачу</h3><p>Раненое или вялое животное везите в клинику. Держите его отдельно от своих питомцев.</p></li>
+      <li><h3>Сообщите о находке</h3><p>Разместите фото и место в городских группах о потерянных животных.</p></li>
+      <li><h3>Найдите дом</h3><p>Возьмите на передержку, сделайте хорошие фото и напишите честную историю.</p></li>
+    </ol>
+    <div class="two">
+      <div class="card"><h3>Так помогать можно</h3>
+        <ul class="list do"><li>Поставить воду в жару и мороз</li><li>Сделать утеплённый домик для кошек</li><li>Отдать в приют одеяла, полотенца, корм</li><li>Сделать репост анкеты питомца</li></ul></div>
+      <div class="card"><h3>Так делать не стоит</h3>
+        <ul class="list dont"><li>Кормить стаю собак у школ и во дворах</li><li>Давать кости, сладкое и солёное</li><li>Забирать здоровых котят и щенков от мамы</li><li>Брать «на время», а потом выпускать на улицу</li></ul></div>
+    </div>
+    <p class="note" style="margin-top:16px">Приют «Я живой» принимает бездомных животных, попавших в экстренную ситуацию. Сначала напишите в WhatsApp и опишите случай. Домашних питомцев от хозяев приют не берёт.</p>
+  </div>
+</section>
+
+<!-- ЦИТАТА -->
+<section class="band">
+  <img src="img/quote.webp" alt="">
+  <div class="wrap">
+    <blockquote>«Ты навсегда в ответе за всех, кого приручил».</blockquote>
+    <p>Антуан де Сент-Экзюпери, «Маленький принц»</p>
+  </div>
+</section>
+
+<!-- ХОЗЯЕВАМ -->
+<section class="chapter" id="hozyaevam">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow">Ответственное владение</p>
+        <h2>Четыре правила хорошего хозяина</h2>
+        <p class="lead-text">Многие бездомные животные когда-то были домашними. В Казахстане обязанности владельцев закреплены в законе «Об ответственном обращении с животными» (2021).</p>
+      </div>
+      <div class="photo-frame wide">
+        <img src="img/owner.webp" alt="Щенок играет с поводком">
+      </div>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="ico-wrap"><svg class="ico"><use href="#i-heart"/></svg></div><h3>Стерилизация</h3><p>Защищает от нежеланного потомства и снижает риск ряда болезней.</p><p class="when">Обычно с 6 месяцев</p></div>
+      <div class="pillar"><div class="ico-wrap"><svg class="ico"><use href="#i-chip"/></svg></div><h3>Чипирование</h3><p>Чип размером с рисовое зерно. По его номеру находят хозяина потерявшегося питомца.</p><p class="when">Один раз на всю жизнь</p></div>
+      <div class="pillar"><div class="ico-wrap"><svg class="ico"><use href="#i-syringe"/></svg></div><h3>Вакцинация</h3><p>Прививка от бешенства обязательна: болезнь смертельна и опасна для людей.</p><p class="when">Каждый год</p></div>
+      <div class="pillar"><div class="ico-wrap"><svg class="ico"><use href="#i-leash"/></svg></div><h3>Выгул и воспитание</h3><p>Собака гуляет на поводке, за питомцем убирают, кошка не ходит одна по улице.</p><p class="when">Каждый день</p></div>
+    </div>
+
+    <div class="table-box"><table>
+      <caption>Календарь здоровья щенка и котёнка</caption>
+      <thead><tr><th>Возраст</th><th>Что сделать</th><th>Зачем</th></tr></thead>
+      <tbody>
+        <tr><td>с 3–4 недель</td><td>Первая обработка от глистов</td><td>Паразиты ослабляют иммунитет</td></tr>
+        <tr><td>8–9 недель</td><td>Первая комплексная прививка, ветпаспорт</td><td>Защита от опасных инфекций</td></tr>
+        <tr><td>11–12 недель</td><td>Повторная прививка, прививка от бешенства, чип</td><td>Иммунитет закрепляется</td></tr>
+        <tr><td>около 6 месяцев</td><td>Консультация о стерилизации</td><td>Без нежеланного потомства</td></tr>
+        <tr><td>каждый год</td><td>Ревакцинация и осмотр врача</td><td>Защита не ослабевает</td></tr>
+      </tbody></table></div>
+    <p class="note" style="margin-top:8px">Сроки примерные. Точную схему составляет ветеринарный врач.</p>
+
+    <div class="ready card">
+      <div>
+        <h3>Готовы ли вы завести питомца?</h3>
+        <p class="note">Отметьте пункты, с которыми согласны. Это честная проверка для себя, ответы никуда не отправляются.</p>
+        <div class="ready-list" id="readyList"></div>
+      </div>
+      <div class="ready-result">
+        <div class="ring" id="readyRing" role="img" aria-label="Готовность 0 из 8"><span id="readyNum">0/8</span></div>
+        <p id="readyText" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <h3 class="sub">Миф или правда?</h3>
+    <p class="note">Выберите ответ, чтобы увидеть объяснение.</p>
+    <div class="myths" id="myths"></div>
+    <p class="score" id="score" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ВОПРОСЫ -->
+<section class="chapter alt" id="faq">
+  <div class="wrap faq-grid">
+    <div>
+      <p class="eyebrow">Частые вопросы</p>
+      <h2>Коротко о главном</h2>
+      <div class="faq">
+        <details><summary>Можно ли прийти без записи?</summary><p>Приют открыт для гостей каждый день с 11:00 до 18:00. Запись помогает сотрудникам подготовиться и уделить вам время.</p></details>
+        <details><summary>Что нужно, чтобы взять питомца?</summary><p>Пройти короткое собеседование, выбрать питомца и подписать договор. Первые два-три месяца приют просит присылать фото и видео, чтобы убедиться, что всё хорошо.</p></details>
+        <details><summary>Что делать, если питомец не подошёл?</summary><p>Свяжитесь с приютом: животное заберут обратно. Не выпускайте его на улицу и не передавайте незнакомым людям.</p></details>
+        <details><summary>Можно ли отдать в приют своего питомца?</summary><p>Нет. Приют помогает бездомным животным в экстренной ситуации и не принимает домашних питомцев от хозяев. Если не можете оставить питомца у себя, ищите ему новую семью через знакомых и объявления.</p></details>
+        <details><summary>Я школьник. Могу ли я помогать?</summary><p>Да. Можно собрать с классом корм, одеяла и полотенца или рассказать о приюте в соцсетях. Гулять с собаками приходите вместе со взрослыми, возрастные правила уточните у приюта.</p></details>
+        <details><summary>Откуда приют берёт деньги?</summary><p>Государство приют не финансирует. Он живёт на пожертвования людей и помощь спонсоров, поэтому важен любой вклад: корм, вещи, перевод или репост.</p></details>
+      </div>
+    </div>
+    <aside class="card ask">
+      <svg class="ico big"><use href="#i-chat"/></svg>
+      <h3>Не нашли ответ?</h3>
+      <p>Напишите в WhatsApp приюта. Сотрудники ответят, когда освободятся от работы с животными.</p>
+      <a class="btn wa" href="https://wa.me/77020299141" rel="noopener">Написать в WhatsApp</a>
+      <p class="note">+7 702 029 91 41</p>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<!-- КОНТАКТЫ -->
+<section class="contacts" id="kontakty">
+  <div class="wrap">
+    <p class="eyebrow">Контакты</p>
+    <h2>Приезжайте в гости</h2>
+    <div class="cgrid">
+      <div><svg class="ico"><use href="#i-pin"/></svg><b>Адрес</b>г. Астана, ж/м Коктал,<br>ул. Аккорган, 5в<br><a href="https://2gis.kz/astana/firm/70000001057421744" rel="noopener">Построить маршрут в 2ГИС</a></div>
+      <div><svg class="ico"><use href="#i-clock"/></svg><b>Часы посещения</b>Каждый день<br>с 11:00 до 18:00<br><span class="dim">Перед поездкой уточните график</span></div>
+      <div><svg class="ico"><use href="#i-chat"/></svg><b>WhatsApp</b>+7 702 029 91 41<br><a href="https://wa.me/77020299141" rel="noopener">Написать приюту</a></div>
+      <div><svg class="ico"><use href="#i-camera"/></svg><b>Instagram</b>@i_am_alive_shelter<br><a href="https://www.instagram.com/i_am_alive_shelter" rel="noopener">Открыть профиль</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Неофициальный сайт, школьный проект о защите животных. Анкеты питомцев примерные. Контакты и сведения о приюте взяты из открытых источников: 2ГИС, The Astana Times, NewTimes.kz, Forbes Kazakhstan, El.kz, Sxodim.</p>
+    <p>Фото: <a href="https://unsplash.com" rel="noopener">Unsplash</a>, бесплатная лицензия. На снимках не питомцы приюта.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Наверх" hidden><svg class="ico"><use href="#i-up"/></svg></button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Окно с анкетой питомца -->
+<dialog id="petDialog" aria-labelledby="dlgTitle">
+  <button class="dlg-close" id="dlgClose" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+  <div class="dlg-grid">
+    <div class="dlg-photo">
+      <div class="pic" id="dlgPic"></div>
+      <div class="dlg-nav">
+        <button class="icon-btn light" id="dlgPrev" aria-label="Предыдущий питомец"><svg class="ico"><use href="#i-left"/></svg></button>
+        <span id="dlgPos"></span>
+        <button class="icon-btn light" id="dlgNext" aria-label="Следующий питомец"><svg class="ico"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+    <div class="dlg-body">
+      <h2 id="dlgTitle"></h2>
+      <p class="meta" id="dlgMeta"></p>
+      <div class="tags" id="dlgTags"></div>
+      <p id="dlgStory"></p>
+      <table id="dlgAnketa"></table>
+      <div class="dlg-actions">
+        <button class="btn btn-amber" id="dlgAdopt">Записаться на знакомство</button>
+        <button class="btn btn-line" id="dlgFav"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- Окно подбора питомца -->
+<dialog id="quizDialog" aria-labelledby="quizTitle">
+  <button class="dlg-close" id="quizClose" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+  <div class="quiz">
+    <p class="eyebrow">Подбор питомца</p>
+    <div class="bar"><i id="quizBar"></i></div>
+    <h2 id="quizTitle"></h2>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-result" id="quizResult"></div>
+    <div class="quiz-foot">
+      <button class="btn btn-line btn-sm" id="quizBack">Назад</button>
+      <span class="note" id="quizStep"></span>
+    </div>
+  </div>
+</dialog>
+
+<!-- ==========================================================
+     ПРИЛОЖЕНИЕ. Эти элементы есть только в версии для установки (папка app).
+     Программа app/pwa.js переносит их на нужные места страницы.
+     ========================================================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v6.5M9.2 10.8l2.8 2.8 2.8-2.8M10.5 18.2h3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8.5 7L12 3.5 15.5 7M8.5 10H6v10h12V10h-2.5"/></symbol>
+  <symbol id="i-addhome" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5.5h.01M12 12h.01M12 18.5h.01" stroke-width="3.4"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.7M19 13a10 10 0 0 0-2.4-1.7M2 9.5a15 15 0 0 1 4.6-2.9M22 9.5a15 15 0 0 0-11.3-4.4M12 20h.01"/></symbol>
+</svg>
+
+<!-- Кнопка «Установить» в шапке (видна, когда браузер разрешает установку) -->
+<button class="icon-btn" id="installBtn" hidden aria-label="Установить приложение" title="Установить приложение"><svg class="ico"><use href="#i-install"/></svg></button>
+
+<!-- Кнопка «Поделиться» в шапке установленного приложения: адресной строки там нет -->
+<button class="icon-btn" id="shareBtn" hidden aria-label="Поделиться приложением" title="Поделиться приложением"><svg class="ico"><use href="#i-share"/></svg></button>
+
+<!-- «Поделиться» в анкете питомца: появится, когда анкеты станут настоящими -->
+<button class="btn btn-line" id="dlgShare" hidden><svg class="ico"><use href="#i-share"/></svg>Поделиться</button>
+
+<!-- Плашки под шапкой: «нет интернета» и «вышла новая версия» -->
+<div class="app-bars" id="appBars">
+  <div class="offline-bar" id="offlineBar" role="status" hidden><svg class="ico"><use href="#i-offline"/></svg><span>Нет интернета. Питомцы, подбор и советы работают, а для заявок в WhatsApp нужна сеть.</span></div>
+  <div class="update-bar" id="updateBar"><span>Вышла новая версия приложения.</span><button class="btn btn-amber btn-sm" id="updateBtn" type="button">Обновить</button></div>
+</div>
+
+<!-- Предложение установить приложение внизу экрана -->
+<aside class="app-banner" id="appBanner" hidden aria-label="Установка приложения">
+  <img src="icons/icon-192.png" alt="" width="48" height="48">
+  <p><b>Приложение «Я&nbsp;живой»</b>Иконка на телефоне, работает без интернета</p>
+  <button class="icon-btn" id="appBannerClose" aria-label="Не сейчас" title="Не сейчас"><svg class="ico"><use href="#i-close"/></svg></button>
+  <button class="btn btn-amber" id="appBannerInstall">Установить</button>
+</aside>
+
+<!-- Ссылки в подвале -->
+<p id="appFoot"><a href="#" id="appFootLink">Как установить приложение «Я&nbsp;живой» на телефон</a></p>
+<p id="shareFoot" hidden><a href="#" id="shareFootLink">Поделиться приложением с друзьями</a></p>
+
+<!-- Нижнее меню: только в установленном приложении на телефоне -->
+<nav class="tabbar" id="tabbar" aria-label="Нижнее меню приложения">
+  <a href="#top" data-tab="top"><svg class="ico"><use href="#i-home"/></svg>Главная</a>
+  <a href="#pitomcy" data-tab="pitomcy"><svg class="ico fill"><use href="#i-paw"/></svg>Питомцы</a>
+  <a href="#vizit" data-tab="vizit"><svg class="ico"><use href="#i-calendar"/></svg>Визит</a>
+  <a href="#pomoshch" data-tab="pomoshch"><svg class="ico"><use href="#i-heart"/></svg>Помочь</a>
+  <button type="button" id="tabMore" aria-controls="nav" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg>Ещё</button>
+</nav>
+
+<!-- Окно с инструкцией по установке -->
+<dialog id="installDialog" aria-labelledby="installTitle">
+  <button class="dlg-close" id="installClose" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+  <div class="install-body">
+    <img src="icons/icon-192.png" alt="" width="64" height="64">
+    <h2 id="installTitle">Приложение «Я&nbsp;живой» на&nbsp;телефон</h2>
+    <p>Иконка появится на главном экране рядом с другими приложениями. Приложение открывается без адресной строки, работает без интернета и само обновляется. Оно занимает меньше 1 МБ.</p>
+    <div class="install-qr" id="installQr" hidden>
+      <div class="qr" id="installQrCode" role="img" aria-label="QR-код со ссылкой на приложение"></div>
+      <p><b>Сразу на телефон</b>Наведите камеру телефона на код: приложение откроется там, останется нажать «Установить».
+        <a href="poster.html" target="_blank" rel="noopener">Плакат с этим кодом для печати</a></p>
+    </div>
+    <div class="install-os" id="installIos">
+      <h3>iPhone и iPad</h3>
+      <ol>
+        <li>Откройте этот сайт в Safari.</li>
+        <li>Нажмите «Поделиться» <svg class="ico"><use href="#i-share"/></svg>. В новых iOS эта кнопка прячется под «⋯».</li>
+        <li>Выберите «На экран „Домой“» <svg class="ico"><use href="#i-addhome"/></svg> и нажмите «Добавить».</li>
+      </ol>
+    </div>
+    <div class="install-os" id="installAndroid">
+      <h3>Android</h3>
+      <ol>
+        <li>Откройте этот сайт в Chrome.</li>
+        <li>Нажмите меню <svg class="ico"><use href="#i-dots"/></svg> в правом верхнем углу.</li>
+        <li>Выберите «Установить приложение» или «Добавить на главный экран».</li>
+      </ol>
+    </div>
+    <div class="install-os" id="installPc">
+      <h3>Компьютер</h3>
+      <ol>
+        <li>Откройте сайт в Chrome или Edge.</li>
+        <li>Нажмите значок установки в правой части адресной строки.</li>
+      </ol>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ==========================================================
+   ДАННЫЕ САЙТА. Здесь можно менять тексты, не трогая программу.
+   ========================================================== */
+
+/* Контакты и часы работы приюта */
+const SHELTER = {
+  whatsapp: "77020299141",          // номер для ссылок WhatsApp, без плюса и пробелов
+  phoneText: "+7 702 029 91 41",
+  instagram: "https://www.instagram.com/i_am_alive_shelter",
+  map: "https://2gis.kz/astana/firm/70000001057421744",
+  openHour: 11,                     // приют открыт для гостей с 11:00
+  lastSlotHour: 17                  // последняя запись на 17:00, в 18:00 приют закрывается
+};
+
+/* Пока анкеты примерные, оставьте true: тогда сайт не пишет выдуманные клички в заявку приюту.
+   Когда замените анкеты на настоящие, поставьте false. */
+const EXAMPLE_PROFILES = true;
+
+/* Анкеты питомцев (примерные).
+   kind: "dog" или "cat";  age: возраст в годах числом (для фильтров);
+   energy: 1 спокойный, 2 средний, 3 очень активный;
+   home: "any" (квартира или дом) или "house" (нужен двор);
+   kids, cats, dogs: "yes", "no", "older" (с детьми от 7 лет) или "unknown";
+   exp: true, если нужен хозяин с опытом. */
+const PETS = [
+  { id: "bars", name: "Барс", kind: "dog", sex: "мальчик", age: 2, ageText: "2 года",
+    sizeText: "средний, 24 кг", energy: 2, home: "any", kids: "yes", cats: "unknown", dogs: "yes",
+    character: "дружелюбный, послушный", health: "привит, кастрирован, есть чип",
+    tags: ["привит", "кастрирован", "любит детей"],
+    story: "Барса нашли зимой у остановки: он сидел у дверей и встречал каждый автобус. Хозяина так и не нашли. В приюте Барс стал любимцем волонтёров: знает команды «сидеть» и «рядом» и спокойно ходит на поводке." },
+
+  { id: "ayka", name: "Айка", kind: "cat", sex: "девочка", age: 0.5, ageText: "6 месяцев",
+    sizeText: "маленькая, 2,5 кг", energy: 2, home: "any", kids: "older", cats: "yes", dogs: "no",
+    character: "осторожная, ласковая", health: "привита, приучена к лотку",
+    tags: ["привита", "приучена к лотку"],
+    story: "Айку с братьями принесли в приют в коробке из подъезда. Братьев уже забрали, а она осталась самой осторожной. Через пару дней дома Айка начинает мурлыкать и ходить хвостом за хозяином." },
+
+  { id: "marta", name: "Марта", kind: "dog", sex: "девочка", age: 9, ageText: "9 лет", urgent: true,
+    sizeText: "средняя, 16 кг", energy: 1, home: "any", kids: "older", cats: "yes", dogs: "yes",
+    character: "тихая, воспитанная", health: "стерилизована, привита, возрастные проверки в норме",
+    tags: ["стерилизована", "спокойная", "для тихого дома"],
+    story: "Марта осталась одна, когда её хозяйки не стало. Она тихая, воспитанная и знает команды. Пожилых собак берут редко, поэтому ей мы ищем дом в первую очередь: спокойный, где она проведёт старость в тепле." },
+
+  { id: "mysh", name: "Мышка", kind: "cat", sex: "девочка", age: 1, ageText: "1 год",
+    sizeText: "маленькая, 3 кг", energy: 3, home: "any", kids: "yes", cats: "yes", dogs: "unknown",
+    character: "игривая, любопытная", health: "привита, стерилизована",
+    tags: ["привита", "стерилизована", "любит играть"],
+    story: "Мышку сняли с дерева спасатели после звонка жильцов дома. Она обожает игрушки-удочки и умеет открывать дверцы шкафов. Чёрные кошки приносят удачу, проверено волонтёрами." },
+
+  { id: "tima", name: "Тима", kind: "dog", sex: "мальчик", age: 0.4, ageText: "5 месяцев",
+    sizeText: "вырастет средним", energy: 3, home: "any", kids: "yes", cats: "yes", dogs: "yes",
+    character: "активный, весёлый", health: "прививки по возрасту",
+    tags: ["щенок", "привит", "активный"],
+    story: "Тиму нашли школьники на стройке, он был совсем маленьким и голодным. Сейчас это весёлый подросток, который обожает мячики. Ему нужна активная семья, готовая гулять и заниматься." },
+
+  { id: "zhuldyz", name: "Жулдыз", kind: "cat", sex: "девочка", age: 4, ageText: "4 года", urgent: true,
+    sizeText: "средняя, 4 кг", energy: 1, home: "any", kids: "yes", cats: "yes", dogs: "unknown",
+    character: "спокойная, домашняя", health: "стерилизована, привита, есть чип",
+    tags: ["стерилизована", "спокойная"],
+    story: "Жулдыз жила в семье, но хозяева переехали и оставили её. Кличка по-казахски значит «звезда», и она ей подходит: голубые глаза запоминают все гости приюта. Взрослых кошек берут реже, поэтому мы ищем ей дом в первую очередь." },
+
+  { id: "altay", name: "Алтай", kind: "dog", sex: "мальчик", age: 1, ageText: "1 год", exp: true,
+    sizeText: "крупный, 28 кг", energy: 3, home: "house", kids: "older", cats: "unknown", dogs: "yes",
+    character: "умный, энергичный", health: "привит, кастрирован",
+    tags: ["привит", "для частного дома", "быстро учится"],
+    story: "Алтая щенком подбросили к воротам приюта. Он вырос умным и очень энергичным псом: за неделю выучил пять команд. Ему нужен хозяин с опытом, готовый много гулять и заниматься." },
+
+  { id: "iriska", name: "Ириска", kind: "cat", sex: "девочка", age: 2, ageText: "2 года",
+    sizeText: "средняя, 3,5 кг", energy: 2, home: "any", kids: "yes", cats: "yes", dogs: "yes",
+    character: "общительная, разговорчивая", health: "стерилизована, привита",
+    tags: ["стерилизована", "привита", "ладит со всеми"],
+    story: "Трёхцветную Ириску принесли в приют вместе с котятами. Котята уже разъехались по домам, теперь её очередь. Ириска «разговаривает» с людьми и тянется лапой, когда хочет внимания." },
+
+  { id: "rex", name: "Рекс", kind: "dog", sex: "мальчик", age: 7, ageText: "7 лет", urgent: true, exp: true,
+    sizeText: "крупный, 32 кг", energy: 1, home: "house", kids: "older", cats: "no", dogs: "unknown",
+    character: "мудрый, сторожевой", health: "привит, кастрирован, после операции на лапе ходит хорошо",
+    tags: ["привит", "кастрирован", "для частного дома"],
+    story: "Рекс много лет охранял дачный посёлок, пока его не сбила машина. Волонтёры оплатили операцию, и теперь лапа почти не беспокоит. Рекс спокойный и мудрый пёс, ему нужен двор и тёплая будка." },
+
+  { id: "tigr", name: "Тигра", kind: "cat", sex: "мальчик", age: 0.3, ageText: "4 месяца",
+    sizeText: "котёнок", energy: 3, home: "any", kids: "yes", cats: "yes", dogs: "unknown",
+    character: "очень игривый", health: "прививки по возрасту, приучен к лотку",
+    tags: ["котёнок", "привит", "приучен к лотку"],
+    story: "Рыжего котёнка нашли в подвале, где он громко звал маму. Тигра быстро поправился и теперь носится по приюту, как маленький тигр. Он ищет семью, где с ним будут много играть." },
+
+  { id: "lyusya", name: "Люся", kind: "dog", sex: "девочка", age: 3, ageText: "3 года",
+    sizeText: "маленькая, 9 кг", energy: 2, home: "any", kids: "yes", cats: "yes", dogs: "yes",
+    character: "аккуратная, тихая", health: "привита, стерилизована, есть чип",
+    tags: ["привита", "стерилизована", "дружит с кошками"],
+    story: "Люся жила у гаражей и сама пришла к волонтёрам, которые кормили кошек. Оказалось, что она прекрасно ладит с котами. Небольшая и аккуратная, она хорошо подойдёт для квартиры." },
+
+  { id: "sneg", name: "Снежок", kind: "cat", sex: "мальчик", age: 2, ageText: "2 года",
+    sizeText: "средний, 4,5 кг", energy: 1, home: "any", kids: "yes", cats: "yes", dogs: "no",
+    character: "спокойный, ласковый", health: "кастрирован, привит",
+    tags: ["кастрирован", "привит", "домашний"],
+    story: "Снежок потерялся в морозы и прибился к подъезду. Хозяин не нашёлся. Снежок спокойный, любит сидеть рядом и мурлыкать, а на всё новое смотрит большими удивлёнными глазами." },
+
+  { id: "bayan", name: "Баян", kind: "dog", sex: "мальчик", age: 1.5, ageText: "1,5 года",
+    sizeText: "средний, 20 кг", energy: 3, home: "any", kids: "yes", cats: "unknown", dogs: "yes",
+    character: "общительный, нежный", health: "привит, кастрирован, есть чип",
+    tags: ["привит", "кастрирован", "обожает людей"],
+    story: "Баяна привезли из промзоны с обмороженными лапами. Сейчас он полностью здоров и встречает каждого гостя, виляя всем телом. Баян любит долгие прогулки и быстро привязывается к людям." },
+
+  { id: "maska", name: "Маска", kind: "cat", sex: "девочка", age: 3, ageText: "3 года",
+    sizeText: "средняя, 4 кг", energy: 2, home: "any", kids: "yes", cats: "no", dogs: "unknown",
+    character: "самостоятельная, умная", health: "стерилизована, привита",
+    tags: ["стерилизована", "привита", "единственной кошкой"],
+    story: "Маску нашли во дворе магазина, где её подкармливали продавцы. Чёрное пятно на мордочке похоже на маску, отсюда и кличка. Она любит наблюдать за всем с высоты и сама приходит, когда хочет ласки." },
+
+  { id: "aktos", name: "Актос", kind: "dog", sex: "мальчик", age: 1, ageText: "1 год",
+    sizeText: "небольшой, 12 кг", energy: 2, home: "any", kids: "yes", cats: "yes", dogs: "yes",
+    character: "любопытный, ласковый", health: "привит, кастрирован",
+    tags: ["привит", "кастрирован", "ласковый"],
+    story: "Актоса щенком нашли в коробке у трассы вместе с сёстрами. Сестёр уже забрали, а он вырос в приюте и всё ещё ждёт своих людей. Кличку он получил за светлую шерсть: «ақ төс» по-казахски значит «белая грудь»." },
+
+  { id: "alisa", name: "Алиса", kind: "cat", sex: "девочка", age: 6, ageText: "6 лет",
+    sizeText: "средняя, 4,5 кг", energy: 1, home: "any", kids: "older", cats: "yes", dogs: "no",
+    character: "спокойная, нежная", health: "стерилизована, привита",
+    tags: ["стерилизована", "привита", "для тихого дома"],
+    story: "Алиса шесть лет прожила в квартире, пока не оказалась на улице. Она быстро вспомнила, что такое мягкий плед, и теперь почти всё время спит рядом с людьми. Идеальная кошка для тихого дома." }
+];
+
+/* Что нужно приюту (по публикациям о приюте) */
+const NEEDS = [
+  "Сухой корм для собак", "Сухой корм для кошек", "Влажный корм", "Мясные продукты",
+  "Ветеринарные препараты", "Моющие средства", "Хозяйственные товары",
+  "Одеяла и полотенца", "Старые подушки и матрасы"
+];
+
+/* Проверка «Готовы ли вы завести питомца?» */
+const READY = [
+  "Вся семья согласна завести питомца",
+  "Ни у кого дома нет аллергии на шерсть",
+  "Мы готовы заботиться о питомце 10–15 лет",
+  "У нас есть время на прогулки и игры каждый день",
+  "В бюджете семьи есть деньги на корм и ветеринара",
+  "Мы знаем, кто присмотрит за питомцем, когда уедем",
+  "Дома безопасно: сетки на окнах, провода убраны",
+  "Мы готовы к шерсти, погрызенным вещам и терпеливому воспитанию"
+];
+
+/* Мифы и факты: t = true, если утверждение верное */
+const MYTHS = [
+  { q: "Кошке полезно хотя бы раз родить котят", t: false,
+    a: "Это миф. Роды не нужны для здоровья кошки. Ранняя стерилизация, наоборот, снижает риск опухолей молочной железы." },
+  { q: "После стерилизации питомец может набрать вес", t: true,
+    a: "Правда. Обмен веществ замедляется, поэтому нужен подходящий корм, правильные порции и игры. Это легко контролировать." },
+  { q: "Домашней кошке, которая не выходит на улицу, прививки не нужны", t: false,
+    a: "Миф. Инфекции приносят на обуви и одежде, а при переезде или поездке к врачу кошка всё равно встречается с другими животными." },
+  { q: "Чип помогает найти потерявшегося питомца", t: true,
+    a: "Правда. Ветклиника или волонтёры считывают номер сканером и по базе находят телефон хозяина." },
+  { q: "Сухой нос у собаки всегда значит, что она болеет", t: false,
+    a: "Миф. Нос бывает сухим и тёплым после сна или в жару. Тревожные признаки другие: вялость, отказ от еды, рвота." },
+  { q: "Чипирование болезненное и опасное", t: false,
+    a: "Миф. Это быстрая процедура, похожая на обычный укол. Чип не мешает питомцу и служит всю жизнь." }
+];
+
+/* Вопросы для подбора питомца */
+const QUIZ = [
+  { key: "kind", q: "Кого вы хотите взять?",
+    options: [["dog", "Собаку"], ["cat", "Кошку"], ["any", "Пока не знаю"]] },
+  { key: "home", q: "Где вы живёте?",
+    options: [["flat", "В квартире"], ["house", "В частном доме с двором"]] },
+  { key: "energy", q: "Сколько времени готовы уделять играм и прогулкам?",
+    options: [[1, "Немного: люблю спокойный отдых"], [2, "Час-два в день"], [3, "Много: люблю активный отдых"]] },
+  { key: "kids", q: "Есть ли дома дети младше 7 лет?",
+    options: [["yes", "Да"], ["no", "Нет"]] },
+  { key: "other", q: "Есть ли у вас другие животные?",
+    options: [["none", "Нет"], ["cat", "Кошка"], ["dog", "Собака"], ["both", "И кошка, и собака"]] },
+  { key: "exp", q: "У вас уже были питомцы?",
+    options: [["no", "Нет, это будет первый"], ["yes", "Да, опыт есть"]] }
+];
+</script>
+<script>
+/* ==========================================================
+   ПРОГРАММА САЙТА
+   Каждый блок ниже отвечает за одну часть страницы.
+   ========================================================== */
+
+/* ---------- Помощники ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* Память браузера: записи и избранное хранятся только на этом устройстве */
+function load(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* память недоступна, сайт работает и без неё */ } }
+const waLink = text => `https://wa.me/${SHELTER.whatsapp}?text=${encodeURIComponent(text)}`;
+/* Правильное окончание: 1 питомец, 2 питомца, 5 питомцев */
+function plural(n, one, few, many) { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : (a >= 2 && a <= 4 && (b < 10 || b >= 20) ? few : many); }
+let toastTimer;
+function toast(text) { const t = $("toast"); t.textContent = text; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600); }
+function openDialog(d) { if (d.open) return; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+function closeDialog(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
+
+const KIND = { dog: "Собака", cat: "Кошка" };
+const KIND_WANT = { dog: "собаку", cat: "кошку" };
+const ANSWER = { yes: "да", no: "нет", older: "с детьми от 7 лет", unknown: "не проверяли" };
+const HOME = { any: "квартира или дом", house: "частный дом с двором" };
+const ENERGY = { 1: "спокойный", 2: "умеренно активный", 3: "очень активный" };
+const pet = id => PETS.find(p => p.id === id);
+const petImg = p => PHOTOS[p.id] ? `<img src="${PHOTOS[p.id]}" alt="${esc(p.name)}, ${KIND[p.kind].toLowerCase()}">` : "";
+
+/* ---------- Светлая и тёмная тема ---------- */
+function setupTheme() {
+  const root = document.documentElement, btn = $("themeBtn");
+  function apply(theme) {
+    if (theme === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+    btn.querySelector("use").setAttribute("href", theme === "dark" ? "#i-sun" : "#i-moon");
+    const label = theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему";
+    btn.setAttribute("aria-label", label); btn.title = label;
+  }
+  apply(load("yz-theme", "light"));
+  btn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    apply(next); store("yz-theme", next);
+  });
+}
+
+/* ---------- Меню, подсветка раздела и кнопка «наверх» ---------- */
+function setupNavigation() {
+  const nav = $("nav"), burger = $("burger");
+  burger.addEventListener("click", () => { const open = nav.classList.toggle("open"); burger.setAttribute("aria-expanded", open); });
+  nav.addEventListener("click", () => { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); });
+
+  const links = [...nav.querySelectorAll("a")];
+  const byId = new Map(links.map(a => [a.getAttribute("href").slice(1), a]));
+  if ("IntersectionObserver" in window) {
+    const spy = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      links.forEach(a => a.classList.remove("active"));
+      const link = byId.get(en.target.id); if (link) link.classList.add("active");
+    }), { rootMargin: "-40% 0px -55% 0px" });
+    byId.forEach((a, id) => { const el = $(id); if (el) spy.observe(el); });
+    spy.observe($("top"));
+  }
+
+  const toTop = $("toTop");
+  window.addEventListener("scroll", () => { toTop.hidden = window.scrollY < 700; }, { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+/* ---------- Каталог питомцев ---------- */
+let filter = "all", favs = load("yz-favs", []), shown = PETS.slice();
+
+function petCard(p) {
+  const fav = favs.includes(p.id);
+  return `<article class="pet">
+    <button class="pic" data-open="${p.id}" aria-label="Открыть анкету: ${esc(p.name)}">${petImg(p)}</button>
+    ${p.urgent ? '<span class="badge">Срочно ищет дом</span>' : ""}
+    <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="${fav ? "Убрать из избранного" : "Добавить в избранное"}: ${esc(p.name)}"><svg class="ico"><use href="#i-heart"/></svg></button>
+    <div class="body">
+      <h3>${esc(p.name)}</h3>
+      <p class="meta">${KIND[p.kind]}, ${p.sex}, ${p.ageText} · ${p.character}</p>
+      <div class="tags">${p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="actions">
+        <button class="btn btn-line btn-sm" data-open="${p.id}">Анкета</button>
+        <button class="btn btn-amber btn-sm" data-meet="${p.id}">Познакомиться</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderCatalog() {
+  const query = $("search").value.trim().toLowerCase(), sort = $("sort").value;
+  shown = PETS.filter(p => {
+    const byFilter = filter === "all" || (filter === "young" ? p.age < 1 : filter === "urgent" ? p.urgent : filter === "fav" ? favs.includes(p.id) : p.kind === filter);
+    return byFilter && p.name.toLowerCase().includes(query);
+  });
+  if (sort === "urgent") shown.sort((a, b) => (b.urgent ? 1 : 0) - (a.urgent ? 1 : 0));
+  if (sort === "young") shown.sort((a, b) => a.age - b.age);
+  if (sort === "old") shown.sort((a, b) => b.age - a.age);
+  if (sort === "name") shown.sort((a, b) => a.name.localeCompare(b.name, "ru"));
+
+  const emptyText = filter === "fav" ? "В избранном пока пусто. Нажмите на сердечко на карточке питомца." : "Никого не нашлось. Попробуйте другой фильтр или кличку.";
+  $("catalog").innerHTML = shown.length ? shown.map(petCard).join("") : `<p class="empty">${emptyText}</p>`;
+  $("count").textContent = `Показано: ${shown.length} ${plural(shown.length, "питомец", "питомца", "питомцев")}` + (shown.length < PETS.length ? ` из ${PETS.length}` : "");
+  $("favCount").textContent = favs.length ? `(${favs.length})` : "";
+}
+
+function toggleFav(id) {
+  const had = favs.includes(id);
+  favs = had ? favs.filter(x => x !== id) : [...favs, id];
+  store("yz-favs", favs);
+  toast(had ? `${pet(id).name}: убрали из избранного` : `${pet(id).name}: добавили в избранное`);
+  renderCatalog();
+}
+
+function setupCatalog() {
+  document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+    filter = chip.dataset.f;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === chip));
+    renderCatalog();
+  }));
+  $("search").addEventListener("input", renderCatalog);
+  $("sort").addEventListener("change", renderCatalog);
+  $("catalog").addEventListener("click", e => {
+    const fav = e.target.closest("[data-fav]"), open = e.target.closest("[data-open]"), meet = e.target.closest("[data-meet]");
+    if (fav) toggleFav(fav.dataset.fav);
+    else if (open) openPet(open.dataset.open);
+    else if (meet) choosePet(meet.dataset.meet);
+  });
+  renderCatalog();
+}
+
+/* ---------- Окно с анкетой питомца ---------- */
+let currentPet = null;
+
+function fillPetDialog() {
+  const p = pet(currentPet), list = shown.some(x => x.id === p.id) ? shown : PETS, pos = list.findIndex(x => x.id === p.id);
+  $("dlgPic").innerHTML = petImg(p);
+  $("dlgTitle").textContent = p.name;
+  $("dlgMeta").textContent = `${KIND[p.kind]}, ${p.sex}, ${p.ageText}`;
+  $("dlgTags").innerHTML = (p.urgent ? '<span class="tag urgent">срочно ищет дом</span>' : "") + p.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("");
+  $("dlgStory").textContent = p.story;
+  const rows = [["Размер", p.sizeText], ["Характер", p.character], ["Темперамент", ENERGY[p.energy]], ["Ладит с детьми", ANSWER[p.kids]],
+    ["Ладит с кошками", ANSWER[p.cats]], ["Ладит с собаками", ANSWER[p.dogs]], ["Здоровье", p.health], ["Подойдёт", HOME[p.home] + (p.exp ? ", хозяин с опытом" : "")]];
+  $("dlgAnketa").innerHTML = rows.map(r => `<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join("");
+  $("dlgPos").textContent = `${pos + 1} из ${list.length}`;
+  const fav = favs.includes(p.id);
+  $("dlgFav").textContent = fav ? "♥ В избранном" : "♡ В избранное";
+  $("dlgFav").setAttribute("aria-pressed", fav);
+}
+function openPet(id) { currentPet = id; fillPetDialog(); openDialog($("petDialog")); $("petDialog").scrollTop = 0; }
+function stepPet(delta) {
+  const list = shown.some(x => x.id === currentPet) ? shown : PETS, pos = list.findIndex(x => x.id === currentPet);
+  currentPet = list[(pos + delta + list.length) % list.length].id; fillPetDialog();
+}
+function setupPetDialog() {
+  const dlg = $("petDialog");
+  $("dlgClose").addEventListener("click", () => closeDialog(dlg));
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeDialog(dlg); });
+  $("dlgPrev").addEventListener("click", () => stepPet(-1));
+  $("dlgNext").addEventListener("click", () => stepPet(1));
+  dlg.addEventListener("keydown", e => { if (e.key === "ArrowLeft") stepPet(-1); if (e.key === "ArrowRight") stepPet(1); });
+  $("dlgFav").addEventListener("click", () => { toggleFav(currentPet); fillPetDialog(); });
+  $("dlgAdopt").addEventListener("click", () => { closeDialog(dlg); choosePet(currentPet); });
+}
+
+/* ---------- Запись на визит ---------- */
+const DOW = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+const MON = ["янв", "фев", "мар", "апр", "мая", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+const MON_FULL = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const GOALS = { meet: "познакомиться с питомцем", walk: "погулять с собаками", bring: "привезти корм или вещи", tour: "экскурсия для класса" };
+let days = [], selDay = null, selSlot = null;
+
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayLabel = d => { const w = DOW[d.getDay()]; return `${w[0].toUpperCase()}${w.slice(1)}, ${d.getDate()} ${MON_FULL[d.getMonth()]}`; };
+const visits = () => load("yz-visits", []);
+
+function formatPhone(value) {
+  let d = value.replace(/\D/g, "");
+  if (!d) return "";
+  if (d[0] === "8") d = "7" + d.slice(1);
+  if (d[0] !== "7") d = "7" + d;
+  d = d.slice(0, 11);
+  return "+7" + [[1, 4], [4, 7], [7, 9], [9, 11]].map(([a, b]) => d.length > a ? " " + d.slice(a, b) : "").join("");
+}
+const phoneOk = value => value.replace(/\D/g, "").length === 11;
+
+function renderDays() {
+  $("days").innerHTML = days.map((d, i) => `<button type="button" class="day" data-i="${i}" aria-pressed="${selDay === d}">${d.getDate()} ${MON[d.getMonth()]}<small>${i === 0 ? "сегодня" : i === 1 ? "завтра" : DOW[d.getDay()]}</small></button>`).join("");
+}
+function renderSlots() {
+  const now = new Date(), mine = visits().filter(v => selDay && v.day === dayKey(selDay)).map(v => v.time);
+  let html = "", free = 0;
+  for (let h = SHELTER.openHour; h <= SHELTER.lastSlotHour; h++) {
+    const time = `${h}:00`, past = selDay && dayKey(selDay) === dayKey(now) && h <= now.getHours(), taken = mine.includes(time);
+    const off = !selDay || past || taken; if (!off) free++;
+    if (off && selSlot === time) selSlot = null;
+    html += `<button type="button" class="slot" data-t="${time}" aria-pressed="${selSlot === time}" ${off ? "disabled" : ""}${taken ? ' title="У вас уже есть запись на это время"' : ""}>${time}</button>`;
+  }
+  $("slots").innerHTML = html;
+  $("slotHint").textContent = !selDay ? "Сначала выберите день." : free ? "" : "На этот день свободного времени нет. Выберите другой день.";
+}
+function renderPreview() {
+  const goal = $("vGoal").value, p = goal === "meet" ? pet($("vPet").value) : null, people = parseInt($("vPeople").value, 10) || 1;
+  $("preview").innerHTML = `<b>${selDay ? dayLabel(selDay) : "День не выбран"}${selSlot ? ", " + selSlot : ""}</b>
+    <span>${GOALS[goal][0].toUpperCase()}${GOALS[goal].slice(1)}${p ? ": " + esc(p.name) : ""}</span>
+    <span>${people} ${plural(people, "гость", "гостя", "гостей")}</span>`;
+}
+function renderMyVisits() {
+  const today = dayKey(new Date());
+  const list = visits().filter(v => v.day >= today).sort((a, b) => (a.day + a.time.padStart(5, "0")).localeCompare(b.day + b.time.padStart(5, "0")));
+  $("myVisits").innerHTML = list.length ? list.map(v => `<div class="ticket small">
+      <b>${esc(v.label)}, ${v.time}</b>
+      <span>${esc(GOALS[v.goal])}${v.pet ? ": " + esc(v.pet) : ""} · ${v.people} ${plural(v.people, "гость", "гостя", "гостей")}</span>
+      <button class="btn btn-line btn-sm" data-cancel="${v.id}">Отменить запись</button>
+    </div>`).join("") : "Пока нет сохранённых записей.";
+}
+/* Нажали «Познакомиться» у питомца: подставляем его в форму записи */
+function choosePet(id) {
+  $("vGoal").value = "meet"; $("vPetWrap").hidden = false; $("vPet").value = id;
+  renderPreview();
+  $("vizit").scrollIntoView({ block: "start" });
+  toast(`${pet(id).name}: выберите день и время визита`);
+}
+function visitMessage(v) {
+  const p = v.petId ? pet(v.petId) : null;
+  /* Пока анкеты примерные, кличку в заявку не пишем: в приюте такого питомца нет */
+  const wish = !p ? "" : EXAMPLE_PROFILES ? ` (хочу взять ${KIND_WANT[p.kind]})` : ` (${p.name})`;
+  return `Здравствуйте! Хочу записаться на визит в приют «Я живой».
+Дата: ${v.label}, ${v.time}
+Цель: ${GOALS[v.goal]}${wish}
+Гостей: ${v.people}
+Имя: ${v.name}
+Телефон: ${v.phone}` + (v.note ? `\nКомментарий: ${v.note}` : "");
+}
+function setupVisit() {
+  days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+  selDay = days[1];                                    // сразу предлагаем завтрашний день
+  $("vPet").innerHTML = '<option value="">Пока не выбрал(а)</option>' + PETS.map(p => `<option value="${p.id}">${esc(p.name)} (${KIND[p.kind].toLowerCase()}, ${p.ageText})</option>`).join("");
+  renderDays(); renderSlots(); renderPreview(); renderMyVisits();
+
+  $("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b) return; selDay = days[+b.dataset.i]; selSlot = null; renderDays(); renderSlots(); renderPreview(); });
+  $("slots").addEventListener("click", e => { const b = e.target.closest(".slot"); if (!b || b.disabled) return; selSlot = b.dataset.t; renderSlots(); renderPreview(); });
+  $("vGoal").addEventListener("change", () => { $("vPetWrap").hidden = $("vGoal").value !== "meet"; renderPreview(); });
+  ["vPet", "vPeople"].forEach(id => $(id).addEventListener("input", renderPreview));
+  $("vPhone").addEventListener("input", e => { if (!(e.inputType || "").startsWith("delete")) e.target.value = formatPhone(e.target.value); });
+  $("vPhone").addEventListener("blur", e => { e.target.value = formatPhone(e.target.value); });
+  /* Как только посетитель что-то исправил, старое сообщение об ошибке убираем */
+  const clearVisitErr = () => { $("visitErr").textContent = ""; };
+  $("visitForm").addEventListener("input", clearVisitErr);
+  $("days").addEventListener("click", clearVisitErr);
+  $("slots").addEventListener("click", clearVisitErr);
+
+  $("visitForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const err = $("visitErr"), name = $("vName").value.trim(), phone = formatPhone($("vPhone").value), people = parseInt($("vPeople").value, 10);
+    const fail = (text, field) => { err.textContent = text; if (field) $(field).focus(); };
+    if (!selDay) return fail("Выберите день визита.");
+    if (!selSlot) return fail("Выберите время визита.");
+    if (!people || people < 1 || people > 30) return fail("Укажите число гостей от 1 до 30.", "vPeople");
+    if (name.length < 2) return fail("Напишите, как к вам обращаться.", "vName");
+    if (!phoneOk(phone)) return fail("Проверьте телефон: нужен номер из 11 цифр, например +7 700 000 00 00.", "vPhone");
+    err.textContent = "";
+    const goal = $("vGoal").value, p = goal === "meet" ? pet($("vPet").value) : null;
+    const v = { id: String(Date.now()), day: dayKey(selDay), label: dayLabel(selDay), time: selSlot, goal, pet: p ? p.name : "", petId: p ? p.id : "",
+      people, name, phone, note: $("vNote").value.trim() };
+    store("yz-visits", [...visits(), v]);
+    const done = $("visitDone");
+    done.innerHTML = `<h3>Остался один шаг, ${esc(name)}</h3>
+      <p>Отправьте заявку на <b>${esc(v.label)}, ${v.time}</b> в WhatsApp приюта. Визит подтверждён, когда сотрудник ответит.</p>
+      <a class="btn wa" href="${waLink(visitMessage(v))}" rel="noopener">Отправить в WhatsApp</a>
+      <p class="note">Не открывается? Напишите на ${SHELTER.phoneText} и укажите дату и время.</p>`;
+    done.classList.add("show");
+    e.target.reset(); $("vPetWrap").hidden = false; selSlot = null;
+    renderSlots(); renderMyVisits(); renderPreview();
+    done.scrollIntoView({ block: "center" });
+  });
+
+  $("myVisits").addEventListener("click", e => {
+    const b = e.target.closest("[data-cancel]"); if (!b) return;
+    const all = visits(), v = all.find(x => x.id === b.dataset.cancel);
+    store("yz-visits", all.filter(x => x.id !== b.dataset.cancel));
+    renderMyVisits(); renderSlots();
+    if (!v) return;
+    const done = $("visitDone");
+    done.innerHTML = `<p>Запись на ${esc(v.label)}, ${v.time} удалена. Если приют уже подтвердил визит, предупредите его.</p>
+      <a class="btn wa" href="${waLink(`Здравствуйте! Меня зовут ${v.name}. Не смогу прийти ${v.label} в ${v.time}, прошу отменить визит.`)}" rel="noopener">Предупредить в WhatsApp</a>`;
+    done.classList.add("show");
+  });
+}
+
+/* ---------- Помощь приюту ---------- */
+function setupHelp() {
+  $("needs").innerHTML = NEEDS.map((n, i) => `<label class="need" for="need${i}"><input type="checkbox" id="need${i}" value="${esc(n)}"> ${esc(n)}</label>`).join("");
+  const chosen = () => [...document.querySelectorAll("#needs input:checked")].map(x => x.value);
+  const refresh = () => {
+    const list = chosen();
+    $("needsBtn").href = list.length ? waLink(`Здравствуйте! Хочу привезти в приют «Я живой»:\n- ${list.join("\n- ")}\nКогда удобно привезти?`) : "#pomoshch";
+    if (list.length) $("needsErr").textContent = "";
+  };
+  $("needs").addEventListener("change", refresh);
+  $("needsBtn").addEventListener("click", e => { if (!chosen().length) { e.preventDefault(); $("needsErr").textContent = "Отметьте хотя бы одну вещь из списка."; } });
+  refresh();
+
+  $("donateLink").href = waLink("Здравствуйте! Хочу помочь приюту «Я живой» деньгами. Подскажите, пожалуйста, реквизиты.");
+
+  $("volForm").addEventListener("input", () => { $("volErr").textContent = ""; });
+  $("volForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const err = $("volErr"), name = $("volName").value.trim(), age = parseInt($("volAge").value, 10);
+    const help = [...e.target.querySelectorAll('input[name="help"]:checked')].map(x => x.value);
+    if (name.length < 2) { err.textContent = "Напишите, как к вам обращаться."; $("volName").focus(); return; }
+    if (!age || age < 7 || age > 99) { err.textContent = "Укажите возраст числом."; $("volAge").focus(); return; }
+    if (!help.length) { err.textContent = "Отметьте, чем хотите помогать."; return; }
+    err.textContent = "";
+    const teen = age < 18 ? " Приду вместе со взрослыми." : "";
+    e.target.hidden = true;
+    const done = $("volDone");
+    done.innerHTML = `<h3>Спасибо, ${esc(name)}!</h3>
+      <p>Отправьте заявку в WhatsApp, и приют расскажет, когда можно прийти.</p>
+      <a class="btn wa" href="${waLink(`Здравствуйте! Меня зовут ${name}, мне ${age}. Хочу стать волонтёром приюта «Я живой»: ${help.join(", ")}.${teen}`)}" rel="noopener">Отправить в WhatsApp</a>
+      <button class="btn btn-line btn-sm" id="volAgain" type="button">Заполнить заново</button>`;
+    done.classList.add("show");
+    $("volAgain").addEventListener("click", () => { e.target.reset(); e.target.hidden = false; done.classList.remove("show"); });
+  });
+}
+
+/* ---------- Подбор питомца ---------- */
+let quizStep = 0, quizAnswers = {};
+
+/* Считаем, насколько питомец подходит под ответы. Возвращает проценты и причины */
+function matchPet(p, a) {
+  if (a.kind !== "any" && p.kind !== a.kind) return null;
+  if (a.home === "flat" && p.home === "house") return null;
+  if (a.kids === "yes" && p.kids === "no") return null;
+  let score = 3, max = 3;                                   // жильё подошло
+  const why = [a.home === "flat" ? "подойдёт для квартиры" : "подойдёт для дома"];
+  const diff = Math.abs(p.energy - a.energy); max += 3;      // темперамент
+  score += diff === 0 ? 3 : diff === 1 ? 1.5 : 0;
+  if (diff === 0) why.push("темперамент под ваш ритм жизни");
+  max += 3;                                                  // дети
+  if (a.kids === "no") score += 3;
+  else if (p.kids === "yes") { score += 3; why.push("ладит с маленькими детьми"); }
+  else score += 0.5;
+  const need = a.other === "both" ? ["cats", "dogs"] : a.other === "cat" ? ["cats"] : a.other === "dog" ? ["dogs"] : []; max += 2;   // другие животные
+  if (!need.length) score += 2;
+  else {
+    score += 2 * need.reduce((s, k) => s + (p[k] === "yes" ? 1 : p[k] === "unknown" ? 0.5 : 0), 0) / need.length;
+    if (need.every(k => p[k] === "yes")) why.push(need.length === 2 ? "ладит с кошками и собаками" : need[0] === "cats" ? "ладит с кошками" : "ладит с собаками");
+  }
+  max += 1;                                                  // опыт хозяина
+  if (!(p.exp && a.exp === "no")) score += 1;
+  if (a.exp === "no" && !p.exp && p.energy < 3) why.push("подойдёт как первый питомец");
+  return { p, pct: Math.round(score / max * 100), why };
+}
+function renderQuiz() {
+  const total = QUIZ.length, finished = quizStep >= total;
+  $("quizBar").style.width = `${Math.round(Math.min(quizStep, total) / total * 100)}%`;
+  $("quizBack").hidden = quizStep === 0;
+  $("quizBack").textContent = finished ? "Пройти ещё раз" : "Назад";
+  $("quizOptions").hidden = finished; $("quizResult").hidden = !finished;
+  if (!finished) {
+    const q = QUIZ[quizStep];
+    $("quizTitle").textContent = q.q;
+    $("quizStep").textContent = `Вопрос ${quizStep + 1} из ${total}`;
+    $("quizOptions").innerHTML = q.options.map(([value, text]) => `<button type="button" data-v="${value}">${esc(text)}</button>`).join("");
+    return;
+  }
+  const found = PETS.map(p => matchPet(p, quizAnswers)).filter(Boolean)
+    .sort((x, y) => y.pct - x.pct || (y.p.urgent ? 1 : 0) - (x.p.urgent ? 1 : 0)).slice(0, 3);
+  $("quizStep").textContent = "";
+  $("quizTitle").textContent = found.length ? "Вам могут подойти" : "Пока никого не нашлось";
+  $("quizResult").innerHTML = found.length ? found.map(m => `<button type="button" class="match" data-open="${m.p.id}">
+      ${petImg(m.p)}
+      <span><b>${esc(m.p.name)}</b><small>${KIND[m.p.kind]}, ${m.p.ageText}</small><small>${m.why.slice(0, 3).join(" · ")}</small></span>
+      <span class="pct">${m.pct}%<small>совпадение</small></span>
+    </button>`).join("") + '<p class="note">Нажмите на питомца, чтобы открыть анкету. Подбор примерный: окончательно решает знакомство вживую.</p>'
+    : '<p>Под такие условия в каталоге сейчас никого нет. Попробуйте изменить ответы или напишите в приют: сотрудники подскажут.</p>';
+}
+function setupQuiz() {
+  const dlg = $("quizDialog");
+  $("quizOpen").addEventListener("click", () => { quizStep = 0; quizAnswers = {}; renderQuiz(); openDialog(dlg); });
+  $("quizClose").addEventListener("click", () => closeDialog(dlg));
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeDialog(dlg); });
+  $("quizOptions").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const q = QUIZ[quizStep];
+    quizAnswers[q.key] = q.key === "energy" ? +b.dataset.v : b.dataset.v;
+    quizStep++; renderQuiz();
+  });
+  $("quizBack").addEventListener("click", () => { if (quizStep >= QUIZ.length) { quizStep = 0; quizAnswers = {}; } else quizStep--; renderQuiz(); });
+  $("quizResult").addEventListener("click", e => { const b = e.target.closest("[data-open]"); if (!b) return; closeDialog(dlg); openPet(b.dataset.open); });
+}
+
+/* ---------- Проверка готовности к питомцу ---------- */
+function setupReady() {
+  const saved = load("yz-ready", []);
+  $("readyList").innerHTML = READY.map((text, i) => `<label for="ready${i}"><input type="checkbox" id="ready${i}" ${saved.includes(i) ? "checked" : ""}><span>${esc(text)}</span></label>`).join("");
+  const update = () => {
+    const on = [...document.querySelectorAll("#readyList input")].map((x, i) => x.checked ? i : -1).filter(i => i >= 0), n = on.length, total = READY.length;
+    store("yz-ready", on);
+    $("readyRing").style.setProperty("--p", Math.round(n / total * 100));
+    $("readyRing").setAttribute("aria-label", `Готовность ${n} из ${total}`);
+    $("readyNum").textContent = `${n}/${total}`;
+    $("readyText").textContent = n === 0 ? "Отметьте пункты, с которыми согласны."
+      : n === total ? "Отлично! Вы готовы стать ответственным хозяином."
+      : n >= 5 ? "Почти готовы. Обсудите оставшиеся пункты с семьёй."
+      : "Пока рано. Начните с помощи приюту: так вы поймёте, готовы ли к питомцу.";
+  };
+  $("readyList").addEventListener("change", update);
+  update();
+}
+
+/* ---------- Миф или правда ---------- */
+function setupMyths() {
+  let right = 0, answered = 0;
+  $("myths").innerHTML = MYTHS.map((m, i) => `<div class="myth" id="myth${i}">
+      <p class="q">${esc(m.q)}</p>
+      <div class="vote"><button class="btn btn-line btn-sm" data-m="${i}" data-v="1">Правда</button><button class="btn btn-line btn-sm" data-m="${i}" data-v="0">Миф</button></div>
+      <p class="a"></p>
+    </div>`).join("");
+  $("myths").addEventListener("click", e => {
+    const b = e.target.closest("[data-m]"); if (!b) return;
+    const i = +b.dataset.m, m = MYTHS[i], box = $("myth" + i);
+    if (box.classList.contains("open")) return;
+    const ok = (b.dataset.v === "1") === m.t; answered++; if (ok) right++;
+    box.classList.add("open");
+    box.querySelectorAll("button").forEach(x => { x.disabled = true; });
+    b.classList.add("picked", ok ? "ok" : "no");
+    box.querySelector(".a").innerHTML = `<span class="verdict ${ok ? "ok" : "no"}">${ok ? "Верно!" : "Не совсем."}</span> ${esc(m.a)}`;
+    $("score").textContent = `Ваш результат: ${right} из ${answered}` + (answered < MYTHS.length ? "" : right >= 5 ? ". Вы хорошо разбираетесь в уходе за питомцами!" : ". Перечитайте правила выше, и всё получится.");
+  });
+}
+
+/* ---------- Запуск ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  setupTheme(); setupNavigation(); setupCatalog(); setupPetDialog();
+  setupVisit(); setupHelp(); setupQuiz(); setupReady(); setupMyths();
+});
+</script>
+<script>
+/* ==========================================================
+   ПРИЛОЖЕНИЕ. Этот файл есть только в версии для установки (папка app):
+   установка на телефон, работа без интернета, обновления и нижнее меню.
+   Помощники $, load, store, toast, openDialog и closeDialog взяты из app.js.
+   ========================================================== */
+const IS_APP = document.documentElement.classList.contains("is-app");   // открыто как установленное приложение
+const ON_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const ON_ANDROID = /android/i.test(navigator.userAgent);
+const LATER_DAYS = 14;     // через сколько дней снова предложить установку, если нажали «Не сейчас»
+let installEvent = null;   // окно установки Chrome: браузер даёт его, когда сайт можно установить
+let layerStep = false;     // добавлен ли в историю шаг для открытого окна или меню (для кнопки «Назад»)
+let afterBack = null;      // что сделать, когда этот шаг убран: например, перейти к разделу
+
+/* Перейти к разделу и поставить его адрес, не добавляя шагов для кнопки «Назад» */
+function goToSection(id, instant) {
+  const target = $(id); if (!target) return;
+  const root = document.documentElement;
+  if (instant) root.style.scrollBehavior = "auto";       // в приложении сразу, без долгой прокрутки
+  target.scrollIntoView();
+  root.style.scrollBehavior = "";
+  history.replaceState(history.state, "", "#" + id);
+}
+function closeNav() {
+  $("nav").classList.remove("open");
+  $("burger").setAttribute("aria-expanded", "false"); $("tabMore").setAttribute("aria-expanded", "false");
+}
+
+/* ---------- Работа без интернета ---------- */
+function setupOffline() {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    /* sw.js сохраняет файлы приложения в памяти телефона. Запускаем его, когда страница
+       уже загрузилась, чтобы он не отнимал интернет у первого открытия */
+    const register = () => navigator.serviceWorker.register("sw.js").catch(() => { /* без него сайт работает как обычно */ });
+    if (document.readyState === "complete") register(); else window.addEventListener("load", register);
+  }
+  const bar = $("offlineBar");
+  document.querySelector(".topbar").after($("appBars"));
+  const update = () => { bar.hidden = navigator.onLine; };
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  update();
+}
+
+/* ---------- Новая версия приложения ----------
+   Когда сайт выложат заново (например, с настоящими анкетами), телефон сам скачивает новую версию.
+   Скрипт в начале страницы замечает это и добавляет класс has-update: появляется плашка «Обновить» */
+function setupUpdates() {
+  if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) return;
+  $("updateBtn").addEventListener("click", () => location.reload());
+  /* Установленное приложение может неделями жить в памяти телефона без перезапуска.
+     Когда его снова открывают, проверяем, нет ли новой версии, но не чаще раза в час */
+  let checked = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - checked < 36e5) return;
+    checked = Date.now();
+    navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => { /* нет сети: проверим в другой раз */ });
+  });
+}
+
+/* ---------- Установка на телефон ---------- */
+function setupInstall() {
+  const btn = $("installBtn"), banner = $("appBanner"), dlg = $("installDialog");
+  $("themeBtn").before(btn);
+  document.querySelector("footer .wrap").append($("appFoot"));
+  $("appFoot").hidden = IS_APP;
+
+  const canInstall = () => !IS_APP && (installEvent !== null || ON_IOS);
+  function hideBanner() { banner.classList.remove("show"); banner.hidden = true; }
+  function refresh() { btn.hidden = !canInstall(); if (!canInstall()) hideBanner(); }
+  function showBanner() {
+    if (!canInstall() || Date.now() - load("yz-app-later", 0) < LATER_DAYS * 864e5) return;
+    $("appBannerInstall").textContent = installEvent ? "Установить" : "Как установить";
+    banner.hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => banner.classList.add("show")));
+  }
+  function openHelp() {
+    const pc = !ON_IOS && !ON_ANDROID;
+    $("installIos").hidden = ON_ANDROID;
+    $("installAndroid").hidden = ON_IOS;
+    $("installPc").hidden = !pc;
+    /* На компьютере показываем QR-код: навёл телефон и открыл приложение там */
+    if (pc && location.protocol.startsWith("http")) drawQr($("installQrCode"), appUrl()).then(done => { $("installQr").hidden = !done; });
+    openDialog(dlg);
+  }
+  async function install() {
+    if (!installEvent) { openHelp(); return; }
+    const e = installEvent;
+    installEvent = null;     // окно Chrome можно показать только один раз
+    hideBanner();
+    e.prompt();
+    const choice = await e.userChoice.catch(() => null);
+    refresh();
+    if (choice && choice.outcome === "dismissed") toast("Установить можно позже: инструкция внизу страницы.");
+  }
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();      // вместо полоски Chrome показываем своё предложение
+    installEvent = e;
+    refresh(); showBanner();
+  });
+  window.addEventListener("appinstalled", () => {
+    installEvent = null; refresh();
+    toast("Готово! Приложение «Я живой» появилось на главном экране.");
+  });
+  btn.addEventListener("click", install);
+  $("appBannerInstall").addEventListener("click", () => { if (!installEvent) hideBanner(); install(); });
+  $("appBannerClose").addEventListener("click", () => { store("yz-app-later", Date.now()); hideBanner(); });
+  $("appFootLink").addEventListener("click", e => { e.preventDefault(); openHelp(); });
+  $("installClose").addEventListener("click", () => closeDialog(dlg));
+  dlg.addEventListener("click", e => { if (e.target === dlg) closeDialog(dlg); });
+
+  /* На iPhone окна установки нет: подсказку предлагаем, когда посетитель полистал сайт */
+  if (ON_IOS && !IS_APP) {
+    const onScroll = () => { if (window.scrollY > 600) { window.removeEventListener("scroll", onScroll); showBanner(); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+  refresh();
+}
+
+/* ---------- Нижнее меню в приложении ---------- */
+function setupTabbar() {
+  const tabs = [...document.querySelectorAll("#tabbar a")], more = $("tabMore"), nav = $("nav");
+  /* Как в приложениях: вкладка открывает раздел сразу, без долгой прокрутки,
+     и не копит шаги для кнопки «Назад». Если открыто меню «Ещё», сначала закрываем его */
+  tabs.forEach(t => t.addEventListener("click", e => {
+    e.preventDefault();
+    const go = () => goToSection(t.dataset.tab, true);
+    if (nav.classList.contains("open") && layerStep) { afterBack = go; closeNav(); } else go();
+  }));
+  more.addEventListener("click", () => { $("burger").click(); more.setAttribute("aria-expanded", nav.classList.contains("open")); });
+  nav.addEventListener("click", () => more.setAttribute("aria-expanded", "false"));
+  if (!("IntersectionObserver" in window)) return;
+  /* Подсвечиваем вкладку раздела, который сейчас на экране */
+  const spy = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    tabs.forEach(t => {
+      const on = t.dataset.tab === en.target.id;
+      t.classList.toggle("active", on);
+      if (on) t.setAttribute("aria-current", "location"); else t.removeAttribute("aria-current");
+    });
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("main > section[id]").forEach(s => spy.observe(s));
+}
+
+/* ---------- QR-код со ссылкой: библиотеку qrcode.js загружаем, только когда код нужен ---------- */
+function drawQr(box, url) {
+  const ready = window.qrcode ? Promise.resolve() : new Promise((resolve, reject) => {
+    const s = document.createElement("script"); s.src = "qrcode.js"; s.onload = resolve; s.onerror = reject; document.head.append(s);
+  });
+  return ready.then(() => {
+    const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+    return true;
+  }).catch(() => false);      // нет библиотеки: просто не показываем код
+}
+
+/* ---------- Поделиться приложением и ссылки на анкеты ---------- */
+const appUrl = () => new URL("./", location.href).href;   // адрес приложения без #раздела
+async function shareLink(data) {
+  try {
+    if (navigator.share) { await navigator.share(data); return; }       // меню «Поделиться» телефона
+    await navigator.clipboard.writeText(data.url);
+    toast("Ссылка скопирована: отправьте её друзьям");
+  } catch (e) {
+    if (e && e.name === "AbortError") return;                            // передумали делиться
+    toast("Адрес приложения: " + data.url);
+  }
+}
+function setupShare() {
+  const online = location.protocol.startsWith("http");                  // из файла делиться нечем
+  const shareApp = () => shareLink({ title: "Приют «Я живой»", url: appUrl(),
+    text: "Приложение-проект о приюте «Я живой» в Астане: питомцы ищут дом, запись на визит и как помочь приюту." });
+  const btn = $("shareBtn");
+  $("themeBtn").before(btn);
+  btn.hidden = !(online && IS_APP);
+  btn.addEventListener("click", shareApp);
+  document.querySelector("footer .wrap").append($("shareFoot"));
+  $("shareFoot").hidden = !online;
+  $("shareFootLink").addEventListener("click", e => { e.preventDefault(); shareApp(); });
+
+  /* Ссылка вида .../#pet-bars сразу открывает анкету питомца, а из адреса убирается */
+  const fromHash = () => {
+    const m = location.hash.match(/^#pet-(\w+)$/);
+    if (!m || !pet(m[1])) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    openPet(m[1]);
+  };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+
+  /* «Поделиться» в анкете. Пока анкеты примерные, делиться ими нельзя: таких питомцев в приюте нет */
+  const petBtn = $("dlgShare");
+  document.querySelector("#petDialog .dlg-actions").append(petBtn);
+  petBtn.hidden = !online || EXAMPLE_PROFILES;
+  petBtn.addEventListener("click", () => {
+    const p = pet(currentPet);
+    shareLink({ title: `${p.name} ищет дом`, url: appUrl() + "#pet-" + p.id,
+      text: `${p.name}, ${KIND[p.kind].toLowerCase()}, ${p.ageText}, ищет дом в приюте «Я живой» в Астане.` });
+  });
+}
+
+/* ---------- Кнопка «Назад» на телефоне закрывает окно или меню, а не всё приложение ---------- */
+function setupBackButton() {
+  const nav = $("nav");
+  const layers = [
+    ...["petDialog", "quizDialog", "installDialog"].map(id => ({ el: $(id), isOpen: () => $(id).open, close: () => closeDialog($(id)) })),
+    { el: nav, isOpen: () => nav.classList.contains("open"), close: closeNav }
+  ];
+  const runAfterBack = () => { const f = afterBack; afterBack = null; if (f) f(); };
+  /* Сами решаем, куда прокручивать: иначе шаг «Назад» вернул бы страницу туда, где окно открыли
+     (например, к каталогу, хотя «Записаться на знакомство» уже перенесла к записи) */
+  history.scrollRestoration = "manual";
+  /* Окно или меню открылось: добавляем шаг в историю. Закрылось само (крестик, Esc, выбор в меню): убираем этот шаг */
+  const watcher = new MutationObserver(() => {
+    const open = layers.some(l => l.isOpen());
+    if (open && !layerStep) { history.pushState({ yzLayer: true }, ""); layerStep = true; }
+    else if (!open && layerStep) {
+      layerStep = false;
+      if (history.state && history.state.yzLayer) history.back(); else runAfterBack();
+    }
+  });
+  layers.forEach(l => watcher.observe(l.el, { attributes: true, attributeFilter: ["open", "class"] }));
+  /* Пункт меню: к разделу переходим, когда шаг меню уже убран из истории */
+  nav.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || !layerStep) return;
+    e.preventDefault();
+    afterBack = () => goToSection(a.getAttribute("href").slice(1), IS_APP);
+  }, true);
+  window.addEventListener("popstate", () => {
+    if (afterBack) { runAfterBack(); return; }     // это мы сами убрали шаг окна или меню
+    if (!layerStep) return;
+    layerStep = false;                              // нажали «Назад»: закрываем то, что открыто
+    layers.forEach(l => { if (l.isOpen()) l.close(); });
+  });
+}
+
+/* ---------- Цвет строки состояния телефона под светлую или тёмную тему ---------- */
+function setupThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const sync = () => { meta.content = document.documentElement.dataset.theme === "dark" ? "#16291D" : "#1F3D2B"; };
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  sync();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupOffline(); setupUpdates(); setupInstall(); setupShare(); setupTabbar(); setupBackButton(); setupThemeColor();
+});
+</script>
+<script>
+/* ==========================================================
+   ФОТО. Картинки встроены в файл, чтобы сайт открывался без интернета.
+   Строки очень длинные: редактировать их вручную не нужно.
+   ========================================================== */
+const PHOTOS = {
+  "bars": "img/bars.webp",
+  "ayka": "img/ayka.webp",
+  "marta": "img/marta.webp",
+  "mysh": "img/mysh.webp",
+  "tima": "img/tima.webp",
+  "zhuldyz": "img/zhuldyz.webp",
+  "altay": "img/altay.webp",
+  "iriska": "img/iriska.webp",
+  "rex": "img/rex.webp",
+  "tigr": "img/tigr.webp",
+  "lyusya": "img/lyusya.webp",
+  "sneg": "img/sneg.webp",
+  "bayan": "img/bayan.webp",
+  "maska": "img/maska.webp",
+  "aktos": "img/aktos.webp",
+  "alisa": "img/alisa.webp"
+};
+</script>
+</body>
+</html>

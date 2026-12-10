@@ -44,6 +44,7 @@ import it_assets
 import planned_outages
 import qyran
 import qyran_site
+import ya_zhivoy_site
 import chat_link
 import reception
 import qr_login
@@ -2306,6 +2307,7 @@ def create_app():
     planned_outages.register(app, sys.modules[__name__])
     qyran.register(app, sys.modules[__name__])
     qyran_site.register(app, sys.modules[__name__])
+    ya_zhivoy_site.register(app, sys.modules[__name__])
     reception.register(app, sys.modules[__name__])
     qr_login.register(app, sys.modules[__name__])
     web_handoff.register(app, sys.modules[__name__])
