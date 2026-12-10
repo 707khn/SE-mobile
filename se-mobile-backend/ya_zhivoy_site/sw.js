@@ -6,7 +6,7 @@
    VERSION и FILES подставляет build.py при сборке: когда сайт меняется,
    меняется и VERSION, и телефон сам скачивает новую версию.
    ========================================================== */
-const VERSION = "e4c1fb26dc";
+const VERSION = "5da716934a";
 const FILES = ["./", "manifest.webmanifest", "poster.html", "qrcode.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-192.png", "icons/maskable-512.png", "icons/sc-found.png", "icons/sc-help.png", "icons/sc-pets.png", "icons/sc-visit.png", "img/about.webp", "img/aktos.webp", "img/alisa.webp", "img/altay.webp", "img/ayka.webp", "img/bars.webp", "img/bayan.webp", "img/hand.webp", "img/hero1.webp", "img/hero2.webp", "img/hero3.webp", "img/iriska.webp", "img/lyusya.webp", "img/marta.webp", "img/maska.webp", "img/mysh.webp", "img/owner.webp", "img/quiz.webp", "img/quote.webp", "img/rex.webp", "img/sneg.webp", "img/street.webp", "img/tigr.webp", "img/tima.webp", "img/walk.webp", "img/zhuldyz.webp"];
 const APP_CACHE = "yz-app-" + VERSION;   // файлы этой версии приложения
 const FONT_CACHE = "yz-fonts";           // шрифты Google: сохраняются при первом запуске с интернетом
