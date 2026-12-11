@@ -38,6 +38,14 @@ SERVICE=${DEPLOY_SERVICE:-se-mobile}
 HEALTH_URL=${HEALTH_URL:-http://127.0.0.1:8000/health}
 HEALTH_WAIT=${HEALTH_WAIT:-90}
 PIP=${DEPLOY_PIP:-$APP_DIR/venv/bin/pip}
+
+# Папка принадлежит semobile, а таймер работает от root. В чужой папке git
+# отказывается работать ("detected dubious ownership", код 128), пока она не
+# отмечена как safe.directory. setup.sh пишет отметку в /root/.gitconfig, но
+# systemd не даёт службе HOME, и этот файл таймер не читает. Поэтому отмечаем
+# папку здесь, через окружение: действует на каждый git ниже.
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory \
+    GIT_CONFIG_VALUE_0="$APP_DIR"
 NOTIFY=${NOTIFY:-$APP_DIR/deploy/notify.sh}
 STATE_DIR=${AUTODEPLOY_STATE_DIR:-/var/lib/se-mobile/autodeploy}
 STATUS="$STATE_DIR/status"

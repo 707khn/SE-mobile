@@ -81,7 +81,7 @@ esac
         (tmp_path / 'runs.json').write_text(json.dumps({'workflow_runs': runs}))
         return sha
 
-    def run(healthy=True):
+    def run(healthy=True, **extra):
         flag = tmp_path / 'healthy'
         if healthy:
             flag.touch()
@@ -95,6 +95,11 @@ esac
                    AUTODEPLOY_STATE_DIR=str(tmp_path / 'state'),
                    DEPLOY_PIP=str(tmp_path / 'pip'),
                    NOTIFY=str(tmp_path / 'notify.sh'), HEALTH_WAIT='6')
+        for key, value in extra.items():
+            if value is None:
+                env.pop(key, None)
+            else:
+                env[key] = value
         done = subprocess.run(['bash', SCRIPT], env=env, capture_output=True,
                               text=True, timeout=60)
         assert done.returncode == 0, done.stderr
@@ -117,6 +122,23 @@ def test_green_main_is_deployed(world):
     # Второй раз — нечего делать.
     status, head, said = run()
     assert 'systemctl' not in said
+
+
+def test_folder_of_another_owner_without_home(world, tmp_path):
+    # На сервере папка принадлежит semobile, а таймер работает от root, и
+    # systemd не даёт ему HOME, так что отметки safe.directory из
+    # /root/.gitconfig он не видит. Раньше git тут падал с кодом 128.
+    push, run = world
+    push('v2')
+    # «Чужими» git здесь считает все папки, и подменный GitHub (origin.git)
+    # тоже. Настоящий GitHub на сервере не папка, так что ему отметку даём
+    # сами, а папку приложения скрипт должен отметить себе сам.
+    system = tmp_path / 'system.gitconfig'
+    system.write_text(f'[safe]\n\tdirectory = {tmp_path / "origin.git"}\n')
+    status, head, _ = run(HOME=None, GIT_TEST_ASSUME_DIFFERENT_OWNER='1',
+                          GIT_CONFIG_SYSTEM=str(system))
+    assert head == 'v2' and status['result'] == 'ok'
+    assert status['commit']
 
 
 def test_red_checks_are_not_deployed(world):
