@@ -22,6 +22,9 @@ enum PasswordChangeResult {
   /// Слишком много неверных старых паролей подряд: смена, как и вход,
   /// закрыта на время.
   locked,
+
+  /// Десять неверных паролей подряд: учётка закрыта до администратора.
+  blocked,
 }
 
 /// Результат смены пароля, почему до ответа не дошло и — при замке —
@@ -68,6 +71,8 @@ Future<PasswordChange> changePassword({
         return (PasswordChangeResult.tooSimple, null, null);
       case 'no_account':
         return (PasswordChangeResult.noAccount, LoadProblem.server, null);
+      case 'blocked':
+        return (PasswordChangeResult.blocked, null, null);
       case 'locked':
         return (
           PasswordChangeResult.locked,

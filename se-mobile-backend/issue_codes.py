@@ -42,10 +42,15 @@ def main(argv):
     with out, application.app_context():
         codes = app_module.issue_one_time_codes(logins)
         writer = csv.writer(out, delimiter=';')
-        writer.writerow(['Табельный номер', 'ФИО', 'Код для входа'])
+        # Код живёт неделю (models.CODE_LIFETIME_DAYS): кадровику, который
+        # раздаёт коды, нужно знать, до какого дня успеть.
+        writer.writerow(['Табельный номер', 'ФИО', 'Код для входа',
+                         'Действует до'])
         for row in codes:
-            writer.writerow([row['login'], row['full_name'], row['code']])
-    print(f'Выдано кодов: {len(codes)}, записаны в {path}')
+            writer.writerow([row['login'], row['full_name'], row['code'],
+                             row['expires']])
+    print(f'Выдано кодов: {len(codes)}, записаны в {path}. '
+          f'Коды действуют {app_module.CODE_LIFETIME_DAYS} дней.')
     return 0
 
 

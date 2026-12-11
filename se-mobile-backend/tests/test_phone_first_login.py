@@ -89,7 +89,10 @@ def test_own_password_replaces_the_code(app, client):
 def test_password_rules():
     problem = app_module._password_problem
     assert problem('Abc-123', '9405') == 'too_short'       # семь символов
-    assert problem('Abc-1234', '9405') is None             # восемь — можно
+    assert problem('Kot-4891', '9405') is None             # восемь — можно
+    # «abc» и «1234» по краям — из тех, что подбирают первыми
+    # (password_rules.py): восьми знаков мало, если они из списка.
+    assert problem('Abc-1234', '9405') == 'too_simple'
     assert problem('48213907', '9405') is None             # и одни цифры
     assert problem('11111111', '9405') == 'too_simple'
     assert problem('12121212', '9405') == 'too_simple'

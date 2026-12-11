@@ -36,6 +36,8 @@ from datetime import datetime, timedelta
 
 from flask import g, jsonify, request
 
+import login_guard
+
 COOKIE = 'se_handoff'
 COOKIE_PATH = '/api/web-handoff'
 
@@ -141,6 +143,7 @@ def register(app, core):
             db.session.rollback()
         logging.info('Вход передан значку на экране «Домой»: %s',
                      employee.employee_id)
+        login_guard.record(account.login, 'ok', 'handoff', employee.employee_id)
         return _drop_cookie(jsonify({
             'message': 'Success',
             'status': 'approved',

@@ -22,15 +22,45 @@ NOTIFY = os.environ.get(
 
 
 def changes(before, now):
-    """Что сказать: [(текст)] — новые и починенные, по ключу."""
+    """Что сказать: [(текст)] — новые и починенные, по ключу.
+
+    У сигнала может быть своё «done» — что сказать, когда беда кончилась:
+    «Учётка 450 разблокирована» вместо «Исправлено: учётка 450
+    заблокирована».
+    """
     said = []
     for key, item in now.items():
         if key not in before:
             said.append(f'⚠️ {item["title"]}. {item["body"]}'.strip())
     for key, item in before.items():
         if key not in now:
-            said.append(f'✅ Исправлено: {item["title"]}')
+            done = item.get('done')
+            said.append(f'✅ {done}' if done else f'✅ Исправлено: {item["title"]}')
     return said
+
+
+# Telegram берёт до 4096 знаков в сообщении; с запасом на подпись сервера.
+_MESSAGE_LIMIT = 3500
+
+
+def batch(said):
+    """Все перемены одного прохода — одним сообщением.
+
+    При подборе паролей за пятнадцать минут могут закрыться десятки учёток,
+    и по сообщению на каждую телефон администратора звенел бы без конца.
+    """
+    if not said:
+        return []
+    messages, current = [], ''
+    for text in said:
+        piece = text if not current else '\n\n' + text
+        if current and len(current) + len(piece) > _MESSAGE_LIMIT:
+            messages.append(current)
+            current = text
+        else:
+            current += piece
+    messages.append(current[:_MESSAGE_LIMIT])
+    return messages
 
 
 def _load():
@@ -54,9 +84,10 @@ def main():
     application = app_module.create_app()
     with application.app_context():
         problems = app_module._system_problems()
-    now = {p['key']: {'title': p['title'], 'body': p['body']}
+    now = {p['key']: {'title': p['title'], 'body': p['body'],
+                      **({'done': p['done']} if p.get('done') else {})}
            for p in problems}
-    for text in changes(_load(), now):
+    for text in batch(changes(_load(), now)):
         subprocess.run(['bash', NOTIFY, text], check=False, timeout=60)
     _save(now)
     return 0

@@ -398,6 +398,18 @@ class UserAccount(db.Model):
     # хватает и этого — четырёхзначный номер так не подобрать.
     locked_until = db.Column(db.DateTime)
 
+    # Когда вход закрыт насовсем — после десяти неудач подряд (login_guard.py).
+    # В отличие от замка выше, сам не отпирается: только администратор
+    # («Безопасность» в админ-панели) или сброс пароля. Пропуска на уже
+    # вошедших устройствах при этом работают: закрыт подбор, а не человек.
+    blocked_at = db.Column(db.DateTime)
+
+    # До какого времени действует выданный пароль — код из ОИТиС или
+    # табельный номер. Пусто — пароль свой, срока нет. Ставится сам при
+    # каждой выдаче (см. _stamp_code_expiry ниже), гаснет, когда человек
+    # придумал свой.
+    code_expires_at = db.Column(db.DateTime)
+
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login_at = db.Column(db.DateTime)
 
@@ -500,3 +512,81 @@ class QrLogin(db.Model):
     employee_id = db.Column(db.String(10), db.ForeignKey('employees.employee_id'))
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+
+class LoginEvent(db.Model):
+    """Журнал входов: кто, откуда, чем кончилось. Для вкладки «Безопасность».
+
+    Пишется каждая проверка пароля — удачная и нет, — а ещё вход на
+    компьютере по QR-коду и передача входа значку на iPhone. По этому
+    журналу считается и замок на адрес: двадцать неудач за час с одного
+    адреса — и адрес закрыт (login_guard.py).
+
+    Логин — как его набрали: при подборе это может быть и несуществующий.
+    Сотрудник без внешнего ключа: журнал — история, и склейка или удаление
+    сотрудника не должны ни ломаться о него, ни переписывать его.
+    """
+    __tablename__ = 'login_events'
+    __table_args__ = (
+        db.Index('ix_login_events_created', 'created_at'),
+        db.Index('ix_login_events_ip_created', 'ip', 'created_at'),
+    )
+    id = db.Column(db.Integer, primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    login = db.Column(db.String(50), nullable=False, default='')
+    employee_id = db.Column(db.String(10))
+    ip = db.Column(db.String(45), nullable=False, default='')
+    # ok | wrong | unknown | locked | blocked | expired | ip_blocked
+    result = db.Column(db.String(12), nullable=False)
+    # login | upload | change_password | qr | handoff
+    channel = db.Column(db.String(16), nullable=False, default='login')
+    # Чем входили: сборка приложения или браузер; скрипт виден сразу.
+    agent = db.Column(db.String(160))
+
+
+class BlockedIp(db.Model):
+    """Адрес, с которого слишком много неверных паролей (login_guard.py).
+
+    Пока строка действует, вход с адреса не проверяется вовсе — ни
+    неверный пароль, ни верный. Отказы не пишутся в журнал по одному, иначе
+    сорвавшийся скрипт за ночь набил бы его сотнями тысяч строк: здесь
+    только их число.
+    """
+    __tablename__ = 'blocked_ips'
+    ip = db.Column(db.String(45), primary_key=True)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    blocked_until = db.Column(db.DateTime, nullable=False)
+    # Сколько неудач за час привели к закрытию.
+    failures = db.Column(db.Integer, nullable=False, default=0)
+    # Сколько попыток пришло, пока адрес закрыт.
+    refused = db.Column(db.Integer, nullable=False, default=0)
+
+
+# Срок выданного пароля. Здесь, а не в app.py: выдают его не только
+# маршруты, но и скрипты на сервере (create_accounts.py, reset_passwords.py,
+# разовые скрипты для новых учёток), и забыть поставить срок не должно быть
+# где.
+CODE_LIFETIME_DAYS = 7
+
+
+def _stamp_code_expiry(target, password_changed):
+    from datetime import timedelta
+    if not target.must_change_password:
+        target.code_expires_at = None
+    elif password_changed or target.code_expires_at is None:
+        target.code_expires_at = (datetime.utcnow()
+                                  + timedelta(days=CODE_LIFETIME_DAYS))
+
+
+@db.event.listens_for(UserAccount, 'before_insert')
+def _code_expiry_on_insert(mapper, connection, target):
+    _stamp_code_expiry(target, True)
+
+
+@db.event.listens_for(UserAccount, 'before_update')
+def _code_expiry_on_update(mapper, connection, target):
+    state = db.inspect(target)
+    changed = (state.attrs.password_hash.history.has_changes()
+               or state.attrs.must_change_password.history.has_changes())
+    if changed:
+        _stamp_code_expiry(target, state.attrs.password_hash.history.has_changes())

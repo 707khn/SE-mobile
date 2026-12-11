@@ -12,6 +12,10 @@ on:
       # Сторож и setup.sh лежат здесь, а проверяются серверными тестами
       # (test_watchdog.py): правка одного скрипта тоже должна их запускать.
       - 'deploy/**'
+      # Копия правил «слишком простого пароля» в приложении сверяется с
+      # серверной (test_password_rules.py).
+      - 'lib/utils/password_rules.dart'
+      - 'test/password_rules_test.dart'
       - '.github/workflows/backend.yml'
   pull_request:
     paths:
@@ -19,6 +23,10 @@ on:
       # Сторож и setup.sh лежат здесь, а проверяются серверными тестами
       # (test_watchdog.py): правка одного скрипта тоже должна их запускать.
       - 'deploy/**'
+      # Копия правил «слишком простого пароля» в приложении сверяется с
+      # серверной (test_password_rules.py).
+      - 'lib/utils/password_rules.dart'
+      - 'test/password_rules_test.dart'
       - '.github/workflows/backend.yml'
   workflow_dispatch:
 
