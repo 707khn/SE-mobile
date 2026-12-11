@@ -39,6 +39,8 @@ from datetime import datetime, timedelta
 
 from flask import g, jsonify
 
+import login_guard
+
 # Сколько живёт код. Хватает, чтобы достать телефон и навести камеру, и
 # мало для того, чтобы код с экрана успели переслать кому-то ещё.
 LIFETIME = timedelta(minutes=2)
@@ -184,6 +186,7 @@ def register(app, core):
             db.session.commit()
         except Exception:
             db.session.rollback()
+        login_guard.record(account.login, 'ok', 'qr', employee_id)
         return jsonify({
             'message': 'Success',
             'status': 'approved',

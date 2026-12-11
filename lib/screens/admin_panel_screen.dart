@@ -14,6 +14,7 @@ import '../widgets/custom_text.dart';
 import '../widgets/skeleton.dart';
 import 'admin_employee_screen.dart';
 import 'admin_notifications_tab.dart';
+import 'admin_security_tab.dart';
 import 'rollout_screen.dart';
 import '../utils/app_theme.dart';
 import '../utils/load_problem.dart';
@@ -21,7 +22,8 @@ import '../widgets/load_error_view.dart';
 
 /// Staff directory for the system administrator: search anyone, open their
 /// turnstile report, payslips and leave. Вторая вкладка — «Уведомления»:
-/// журнал рассылок и отправка вручную.
+/// журнал рассылок и отправка вручную. Третья — «Безопасность»: журнал
+/// входов, подбор паролей, закрытые учётки и адреса.
 class AdminPanelScreen extends StatefulWidget {
   const AdminPanelScreen({Key? key}) : super(key: key);
 
@@ -32,11 +34,12 @@ class AdminPanelScreen extends StatefulWidget {
 class _AdminPanelScreenState extends State<AdminPanelScreen>
     with SingleTickerProviderStateMixin {
   final _searchController = TextEditingController();
-  late final TabController _tabs = TabController(length: 2, vsync: this)
+  late final TabController _tabs = TabController(length: 3, vsync: this)
     ..addListener(() {
       if (mounted) setState(() {});
     });
   final _notificationsKey = GlobalKey<AdminNotificationsTabState>();
+  final _securityKey = GlobalKey<AdminSecurityTabState>();
 
   List<AdminEmployee> _all = [];
   bool _loading = true;
@@ -131,9 +134,11 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'refresh'.tr,
-            onPressed: _tabs.index == 1
-                ? () => _notificationsKey.currentState?.reload()
-                : (_loading ? null : _load),
+            onPressed: switch (_tabs.index) {
+              1 => () => _notificationsKey.currentState?.reload(),
+              2 => () => _securityKey.currentState?.reload(),
+              _ => _loading ? null : _load,
+            },
           ),
         ],
         bottom: TabBar(
@@ -144,6 +149,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
           tabs: [
             Tab(text: 'admin_tab_people'.tr),
             Tab(text: 'admin_tab_notifications'.tr),
+            Tab(text: 'admin_tab_security'.tr),
           ],
         ),
       ),
@@ -152,6 +158,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen>
         children: [
           _buildPeople(list),
           AdminNotificationsTab(key: _notificationsKey),
+          AdminSecurityTab(key: _securityKey),
         ],
       ),
     );

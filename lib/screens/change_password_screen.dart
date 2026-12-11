@@ -10,6 +10,7 @@ import '../utils/secure_storage_helper.dart';
 import 'pin_screen.dart';
 import '../utils/app_theme.dart';
 import '../utils/login_lock.dart';
+import '../utils/password_rules.dart';
 import '../widgets/load_error_view.dart';
 
 /// Экран «придумайте пароль».
@@ -103,10 +104,24 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     super.dispose();
   }
 
+  /// Слишком простой — говорим сразу, пока набирают, а не после
+  /// «Сохранить». Короче восьми не трогаем: на третьем знаке любой пароль
+  /// «простой», и красная надпись мешала бы набирать.
+  String? get _simpleHint {
+    final fresh = _newController.text.trim();
+    if (fresh.length < 8 || !isTooSimplePassword(fresh)) return null;
+    return 'password_too_simple'.tr;
+  }
+
   Future<void> _submit() async {
     final fresh = _newController.text.trim();
     if (fresh != _repeatController.text.trim()) {
       setState(() => _error = 'password_mismatch'.tr);
+      return;
+    }
+    // Сервер всё равно откажет — незачем ходить к нему.
+    if (fresh.length >= 8 && isTooSimplePassword(fresh)) {
+      setState(() => _error = 'password_too_simple'.tr);
       return;
     }
     if (_askPin && !await _pinMatches()) return;
@@ -149,6 +164,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         break;
       case PasswordChangeResult.tooSimple:
         setState(() => _error = 'password_too_simple'.tr);
+        break;
+      case PasswordChangeResult.blocked:
+        setState(() => _error = 'login_blocked_hint'.tr);
         break;
       case PasswordChangeResult.locked:
         final minutes = lockMinutes(retryAfter);
@@ -209,6 +227,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 controller: _newController,
                 label: 'password_new'.tr,
                 obscure: _obscureNew,
+                errorText: _simpleHint,
+                onChanged: (_) => setState(() {}),
                 trailing: IconButton(
                   icon: Icon(_obscureNew ? Icons.visibility_off : Icons.visibility,
                       size: 20),
@@ -304,11 +324,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     required bool obscure,
     Widget? trailing,
     ValueChanged<String>? onSubmitted,
+    ValueChanged<String>? onChanged,
+    String? errorText,
     bool digits = false,
   }) {
     return TextField(
       controller: controller,
       obscureText: obscure,
+      onChanged: onChanged,
       keyboardType:
           digits ? TextInputType.number : TextInputType.visiblePassword,
       maxLength: digits ? 4 : null,
@@ -318,6 +341,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       decoration: InputDecoration(
         labelText: label,
         suffixIcon: trailing,
+        errorText: errorText,
+        errorMaxLines: 4,
         filled: true,
         fillColor: context.cardSurface,
         enabledBorder: OutlineInputBorder(

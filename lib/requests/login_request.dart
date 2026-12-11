@@ -28,6 +28,15 @@ enum _Result {
 
   /// Пять неверных попыток подряд — вход под этим логином закрыт на время.
   locked,
+
+  /// Десять неверных попыток подряд — учётка закрыта до администратора.
+  blocked,
+
+  /// С этого адреса слишком много неверных паролей — адрес закрыт на час.
+  ipBlocked,
+
+  /// Код из ОИТиС верный, но его неделя прошла.
+  codeExpired,
 }
 
 class _Attempt {
@@ -119,6 +128,23 @@ Future<void> loginToAccount(
           context, _lockedMessage(attempt.retryAfter),
           title: 'login_locked_title'.tr);
       break;
+    case _Result.blocked:
+      _showNetworkError(context, 'login_blocked_hint'.tr,
+          title: 'login_blocked_title'.tr);
+      break;
+    case _Result.ipBlocked:
+      final minutes = lockMinutes(attempt.retryAfter);
+      _showNetworkError(
+          context,
+          minutes == null
+              ? 'login_ip_blocked_soon'.tr
+              : 'login_ip_blocked_wait'.trParams({'minutes': '$minutes'}),
+          title: 'login_locked_title'.tr);
+      break;
+    case _Result.codeExpired:
+      _showNetworkError(context, 'login_code_expired_hint'.tr,
+          title: 'login_code_expired_title'.tr);
+      break;
     case _Result.timedOut:
       _showProblem(context, LoadProblem.slow, null);
       break;
@@ -143,8 +169,18 @@ Future<_Attempt> _attemptLogin(String login, String password) async {
     // отвечая 429 с «locked» и числом секунд до открытия. Раньше это
     // показывалось как «Ошибка сервера (429)»: человек думал, что сломан
     // сервер, и продолжал пробовать, хотя сервер прямо сказал, когда можно.
+    //
+    // Тем же 429 сервер отвечает, когда учётка закрыта насовсем (после
+    // десяти ошибок подряд) и когда закрыт весь адрес (двадцать неверных
+    // паролей за час): это разные беды, и что делать — разное.
     if (response.statusCode == 429) {
       final retry = _retryAfter(response);
+      switch (_errorOf(response)) {
+        case 'blocked':
+          return const _Attempt(_Result.blocked);
+        case 'ip_blocked':
+          return _Attempt(_Result.ipBlocked, retryAfter: retry);
+      }
       return _Attempt(_Result.locked, retryAfter: retry);
     }
     if (response.statusCode != 200) {
@@ -162,6 +198,11 @@ Future<_Attempt> _attemptLogin(String login, String password) async {
     if (body['error'] == 'internal') {
       return const _Attempt(_Result.serverProblem,
           problem: LoadProblem.server, detail: 'error: internal');
+    }
+    // Код верный, но устарел: «неверный пароль» отправил бы человека
+    // перепроверять цифры, которые он ввёл правильно.
+    if (body['error'] == 'code_expired') {
+      return const _Attempt(_Result.codeExpired);
     }
     return const _Attempt(_Result.wrongCredentials);
   } on TimeoutException {
@@ -234,6 +275,15 @@ String _lockedMessage(int? seconds) {
   final minutes = lockMinutes(seconds);
   if (minutes == null) return 'login_locked_soon'.tr;
   return 'login_locked_wait'.trParams({'minutes': '$minutes'});
+}
+
+/// Код ошибки из тела ответа: locked, blocked, ip_blocked… или null.
+String? _errorOf(http.Response response) {
+  try {
+    final body = jsonDecode(response.body);
+    if (body is Map && body['error'] is String) return body['error'] as String;
+  } catch (_) {}
+  return null;
 }
 
 /// Сколько секунд ждать: из тела ответа, а если его нет — из заголовка.

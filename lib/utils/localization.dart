@@ -9,6 +9,7 @@ import 'localization_trip.dart';
 import 'localization_medical.dart';
 import 'localization_tech.dart';
 import 'localization_qr.dart';
+import 'localization_security.dart';
 import 'localization_telegram.dart';
 
 class LocaleString extends Translations {
@@ -24,6 +25,7 @@ class LocaleString extends Translations {
           ...techStringsKk,
           ...telegramStringsKk,
           ...qrStringsKk,
+          ...securityStringsKk,
           'send report exc': 'Есепті Excel бағдарламасына жүктеңіз',
           'send report csv': 'CSV форматындағы ақырғы файлды көру',
           'show report': 'Жеке есепті көрсету',
@@ -247,20 +249,24 @@ class LocaleString extends Translations {
           'password_new': 'Жаңа құпиясөз',
           'password_repeat': 'Қайталаңыз',
           'password_rules': 'Кемінде 8 таңба: әріптер, сандар немесе белгілер. '
-              'Табельдік нөмірге ұқсамауы тиіс.',
+              'Табельдік нөмірге ұқсамауы тиіс. 12345678, qwerty, туған күн '
+              'немесе телефон нөмірі жарамайды.',
           'password_mismatch': 'Құпиясөздер сәйкес келмейді',
           'password_old_wrong': 'Ағымдағы құпиясөз дұрыс емес',
           'password_too_short': 'Кемінде 8 таңба керек',
           'password_same_as_login': 'Құпиясөз табельдік нөмірмен бірдей болмауы тиіс',
-          'password_too_simple': 'Тым қарапайым құпиясөз: бірдей таңбалар немесе 12345678 болмасын',
+          'password_too_simple': 'Тым қарапайым құпиясөз. Мұндайларды бірінші болып '
+              'іріктейді: 12345678, qwerty123, password, туған күн, телефон '
+              'нөмірі, қайталаулар. Басқасын ойлап табыңыз — мысалы, сызықша '
+              'арқылы үш сөз.',
           'password_changed': 'Құпиясөз өзгертілді',
           'password_changed_body': 'Келесі жолы жаңасын қолданыңыз.',
           'password_reset': 'Құпиясөзді қалпына келтіру',
           'password_reset_done': 'Уақытша құпиясөз',
           'password_reset_confirm': '@name құпиясөзін қалпына келтіру керек пе? '
               'Ол барлық құрылғыдан шығарылады.',
-          'password_reset_tell': 'Мына құпиясөзді @name-ге беріңіз. '
-              'Кірген бойда одан жаңасын сұраймыз.',
+          'password_reset_tell': 'Мына құпиясөзді @name-ге беріңіз. Ол 7 күн '
+              'жарамды. Кірген бойда одан жаңасын сұраймыз.',
           'copy': 'Көшіру',
           'network_error': 'Байланыс қатесі',
           'theme': 'Безендіру',
@@ -465,6 +471,7 @@ class LocaleString extends Translations {
           ...techStringsRu,
           ...telegramStringsRu,
           ...qrStringsRu,
+          ...securityStringsRu,
           'send report exc': 'Отправить отчёт Excel',
           'send report csv': 'Отправить отчёт CSV',
           'show report': 'Показать личный отчёт',
@@ -690,20 +697,23 @@ class LocaleString extends Translations {
           'password_new': 'Новый пароль',
           'password_repeat': 'Повторите',
           'password_rules': 'Не короче 8 символов: буквы, цифры или знаки. '
-              'Не совпадает с табельным номером.',
+              'Не совпадает с табельным номером. Не 12345678, не qwerty, не дата '
+              'рождения и не номер телефона.',
           'password_mismatch': 'Пароли не совпадают',
           'password_old_wrong': 'Текущий пароль неверен',
           'password_too_short': 'Нужно не меньше 8 символов',
           'password_same_as_login': 'Пароль не должен совпадать с табельным номером',
-          'password_too_simple': 'Слишком простой пароль: не одни и те же символы и не 12345678',
+          'password_too_simple': 'Слишком простой пароль. Такие подбирают первыми: '
+              '12345678, qwerty123, password, дата рождения, номер телефона, '
+              'повторы. Придумайте другой — например, три слова через дефис.',
           'password_changed': 'Пароль изменён',
           'password_changed_body': 'В следующий раз входите с новым.',
           'password_reset': 'Сбросить пароль',
           'password_reset_done': 'Временный пароль',
           'password_reset_confirm': 'Сбросить пароль сотруднику @name? '
               'Он выйдет из приложения на всех устройствах.',
-          'password_reset_tell': 'Передайте этот пароль сотруднику @name. '
-              'При первом входе у него попросят придумать новый.',
+          'password_reset_tell': 'Передайте этот пароль сотруднику @name. Он '
+              'действует 7 дней. При первом входе у него попросят придумать новый.',
           'copy': 'Копировать',
           'network_error': 'Ошибка подключения',
           'theme': 'Оформление',

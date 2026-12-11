@@ -22,7 +22,7 @@ from models import (db, Employee, AccessRecord, Payslip,
                     FcmToken, TurnstileEvent, MenuDate, MenuItem, AppliedSeed,
                     UserAccount, AuthToken, DirectoryEntry, NewsItem,
                     AuthMiss, Notification, PayslipUpload, PayrollGrant,
-                    ManagerOverride, PushLog)
+                    ManagerOverride, PushLog, CODE_LIFETIME_DAYS)
 from parser_1c_xml import parse_1c_xml
 from parser_payslip_excel import parse_payslip_excel
 from parser_menu_excel import parse_menu_excel
@@ -49,6 +49,8 @@ import chat_link
 import reception
 import qr_login
 import web_handoff
+import login_guard
+import password_rules
 import telegram_bot
 from payslip_xlsx import build_payslip_xlsx, file_name as payslip_file_name
 
@@ -878,17 +880,12 @@ def locked_for(login):
 def _credentials_refused(login):
     """Ответ на неверные логин и пароль у загрузок и объявлений.
 
-    Различаем «не тот пароль» и «слишком много попыток», как на входе:
-    технолог, которому пишут «неверный пароль», вводит верный снова и снова
-    и только продлевает себе замок.
+    Различаем «не тот пароль», «слишком много попыток», «учётка закрыта» и
+    «адрес закрыт», как на входе: технолог, которому пишут «неверный
+    пароль», вводит верный снова и снова и только продлевает себе замок.
+    Причину оставил _authenticate (login_guard.outcome).
     """
-    seconds = locked_for(login)
-    if seconds:
-        minutes = max(1, -(-seconds // 60))
-        return jsonify({'message': f'Слишком много неверных попыток. '
-                                   f'Попробуйте через {minutes} мин.',
-                        'error': 'locked', 'retry_after': seconds}), 429
-    return jsonify({'message': 'Неверный логин или пароль', 'error': True}), 401
+    return login_guard.credentials_refusal()
 
 
 # Часовой пояс предприятия. Казахстан с 1 марта 2024 года живёт в одном
@@ -995,7 +992,7 @@ def _find_account(login):
     return None
 
 
-def _authenticate(login, password):
+def _authenticate(login, password, channel='upload'):
     """Проверяет пару логин/пароль. Возвращает employee_id или None.
 
     Источник истины — таблица user_accounts, и только она. Раньше рядом был
@@ -1006,20 +1003,42 @@ def _authenticate(login, password):
     есть уволенный входил тем же паролем, что и раньше. Запасного пути
     больше нет: пропавшую строку восстанавливает _seed_user_accounts при
     запуске, с временным паролем и обязательной сменой.
+
+    Почему отказали — в login_guard.outcome(): неверный пароль, замок,
+    учётка закрыта насовсем, адрес закрыт, истёк срок выданного кода.
+    Каждая проверка ложится в журнал входов (вкладка «Безопасность»).
     """
     login = (login or '').strip()
     password = (password or '').strip()
+    login_guard.set_outcome('wrong')
     if not login or not password:
+        return None
+
+    ip = login_guard.client_ip()
+    # Адрес закрыт — дальше не смотрим вовсе: ни учётку, ни пароль. Иначе
+    # подбор с этого адреса просто продолжился бы.
+    left = login_guard.ip_block_left(ip)
+    if left:
+        login_guard.note_refused(ip)
+        login_guard.set_outcome('ip_blocked', left)
         return None
 
     account = _find_account(login)
     if account is not None:
         now = datetime.utcnow()
+        employee_id = account.employee_id
+        # Закрыта насовсем — до администратора. Пароль не проверяем.
+        if account.blocked_at is not None:
+            login_guard.record(login, 'blocked', channel, employee_id, ip)
+            login_guard.set_outcome('blocked')
+            return None
         # Пока замок держит, пароль даже не проверяем: иначе перебор просто
         # замедлился бы, а не остановился.
         if account.locked_until is not None and account.locked_until > now:
-            logging.warning('Вход под %r закрыт ещё %d с', login,
-                            (account.locked_until - now).total_seconds())
+            seconds = int((account.locked_until - now).total_seconds()) + 1
+            logging.warning('Вход под %r закрыт ещё %d с', login, seconds)
+            login_guard.record(login, 'locked', channel, employee_id, ip)
+            login_guard.set_outcome('locked', seconds)
             return None
 
         # Пароль у заведённых нами учёток равен табельному номеру, поэтому
@@ -1041,6 +1060,24 @@ def _authenticate(login, password):
             logging.error('Cannot verify password hash for %r: %s', login, e)
             matched = None
         ok = matched is not None
+
+        # Выданный пароль живёт неделю (models.CODE_LIFETIME_DAYS). Срок
+        # проверяем только у верного: подборщику «срок истёк» не скажет,
+        # что код он угадал. Неудачей это не считается — код знает владелец.
+        if ok and account.must_change_password:
+            if account.code_expires_at is None:
+                # Строка, заведённая мимо модели, — срок с этой минуты.
+                account.code_expires_at = now + timedelta(
+                    days=CODE_LIFETIME_DAYS)
+            elif account.code_expires_at <= now:
+                db.session.rollback()
+                logging.info('Вход под %r: срок выданного пароля истёк %s',
+                             login, account.code_expires_at)
+                login_guard.record(login, 'expired', channel, employee_id, ip)
+                login_guard.set_outcome('expired')
+                return None
+
+        result = 'ok' if ok else 'wrong'
         try:
             if ok:
                 account.last_login_at = now
@@ -1065,11 +1102,25 @@ def _authenticate(login, password):
                     account.locked_until = now + delay
                     logging.warning('Вход под %r закрыт на %s после %d неудач',
                                     login, delay, account.failed_attempts)
+                if login_guard.should_block(account):
+                    account.blocked_at = now
+                    logging.warning('Учётка %r заблокирована: %d неудач подряд',
+                                    account.login, account.failed_attempts)
             db.session.commit()
         except Exception:
             # Счётчик и отметка о входе не должны ломать сам вход.
             db.session.rollback()
-        return account.employee_id if ok else None
+        login_guard.record(login, result, channel, employee_id, ip)
+        if ok:
+            login_guard.set_outcome('ok')
+            return employee_id
+        login_guard.after_failure(ip)
+        if account.blocked_at is not None:
+            login_guard.set_outcome('blocked')
+        elif account.locked_until is not None and account.locked_until > now:
+            login_guard.set_outcome('locked', int(
+                (account.locked_until - now).total_seconds()) + 1)
+        return None
 
     # Строки нет — значит, входить не под чем. Если логин при этом знаком
     # коду, это не «неверный пароль», а пропавшая учётка: пишем об этом, её
@@ -1081,6 +1132,8 @@ def _authenticate(login, password):
             _count_today('fallback_logins')
         except Exception:
             db.session.rollback()
+    login_guard.record(login, 'unknown', channel, None, ip)
+    login_guard.after_failure(ip)
     return None
 
 
@@ -1091,14 +1144,6 @@ def _authenticate(login, password):
 # Прежние шестизначные пароли продолжают работать: правило — только для
 # нового пароля.
 _MIN_PASSWORD_LENGTH = 8
-
-
-def _is_digit_run(password):
-    """«12345678», «87654321», «01234567» — цифры подряд по порядку."""
-    if not password.isdigit() or len(password) < 3:
-        return False
-    steps = {int(b) - int(a) for a, b in zip(password, password[1:])}
-    return steps in ({1}, {-1})
 
 
 def _password_problem(password, login):
@@ -1118,8 +1163,9 @@ def _password_problem(password, login):
         return 'same_as_login'
     if len(password) < _MIN_PASSWORD_LENGTH:
         return 'too_short'
-    # «11111111», «12121212», «aaaaaaaa», «12345678» — подбираются первыми.
-    if len(set(password.lower())) <= 2 or _is_digit_run(password):
+    # «11111111», «12345678», «qwerty123», дата рождения, номер телефона —
+    # такие подбирают первыми (password_rules.py).
+    if password_rules.too_simple(password):
         return 'too_simple'
     return None
 
@@ -1792,11 +1838,17 @@ def issue_one_time_codes(logins=None):
         account.password_hash = generate_password_hash(code)
         account.failed_attempts = 0
         account.locked_until = None
+        account.blocked_at = None
         codes.append({'login': account.login,
                       'full_name': names.get(account.employee_id,
                                              account.employee_id),
                       'code': code})
     db.session.commit()
+    # Срок ставит модель при смене пароля (models._stamp_code_expiry):
+    # неделя с этой минуты. Дату — по часам предприятия: её читает кадровик.
+    expires = (_plant_now() + timedelta(days=CODE_LIFETIME_DAYS)).date()
+    for row in codes:
+        row['expires'] = expires.isoformat()
     logging.info('One-time codes issued for %d accounts', len(codes))
     return codes
 
@@ -1815,6 +1867,9 @@ def reset_password(account, password_hash):
     account.must_change_password = True
     account.failed_attempts = 0
     account.locked_until = None
+    # Сброс открывает и учётку, закрытую после десяти неудач: новый код
+    # выдан лично владельцу, подборщику он неизвестен.
+    account.blocked_at = None
     AuthToken.query.filter_by(employee_id=account.employee_id).delete()
     # И Telegram отвязываем: подключить его мог тот, кто вошёл под чужим
     # табельным, — уведомления этого человека шли бы ему и дальше.
@@ -2311,6 +2366,7 @@ def create_app():
     reception.register(app, sys.modules[__name__])
     qr_login.register(app, sys.modules[__name__])
     web_handoff.register(app, sys.modules[__name__])
+    login_guard.register(app, sys.modules[__name__])
     telegram_bot.register(app, sys.modules[__name__])
 
     @app.errorhandler(Exception)
@@ -2389,6 +2445,8 @@ def _seed_all():
         # После всех, кто заводит учётные записи: проверяет пароли у тех,
         # кого они успели создать.
         _force_password_change,
+        # После неё: она тоже помечает пароли временными.
+        _start_code_clock,
         _secure_admin_account,
         _seed_access_august_2026,
         _seed_legacy_from_data,
@@ -2994,6 +3052,15 @@ def _system_problems():
         db.session.rollback()
         logging.warning('Не удалось проверить свежесть данных: %s', e)
 
+    # Подбор паролей, закрытые учётки и адреса (login_guard.py). У этих
+    # есть ещё «done» — что сказать в Telegram, когда беда кончилась:
+    # «Исправлено: учётка заблокирована» читалось бы наоборот.
+    try:
+        problems.extend(login_guard.problems(_plant_now()))
+    except Exception as e:
+        db.session.rollback()
+        logging.warning('Не удалось проверить безопасность входа: %s', e)
+
     return problems
 
 
@@ -3048,7 +3115,7 @@ def register_routes(app):
         password  = _text(data, 'password')
 
         try:
-            employee_id = _authenticate(login_id, password)
+            employee_id = _authenticate(login_id, password, channel='login')
             if employee_id:
                 emp = Employee.query.get(employee_id)
                 if emp:
@@ -3071,13 +3138,10 @@ def register_routes(app):
             # что перепутал пароль.
             return jsonify({'message': 'Failure', 'error': 'internal'}), 503
 
-        # Отличаем «не тот пароль» от «слишком много попыток»: иначе человек
-        # будет молотить по кнопке и продлевать себе замок.
-        seconds = locked_for(login_id)
-        if seconds:
-            return jsonify({'message': 'Failure', 'error': 'locked',
-                            'retry_after': seconds}), 429
-        return jsonify({'message': 'Failure'})
+        # Отличаем «не тот пароль» от «слишком много попыток», закрытой
+        # учётки, закрытого адреса и истёкшего кода: иначе человек будет
+        # молотить по кнопке и продлевать себе замок.
+        return login_guard.login_refusal()
 
     @app.route('/privacy', methods=['GET'])
     def privacy():
@@ -3279,6 +3343,8 @@ def register_routes(app):
         # телефона, оставленного открытым, — а подобрав пароль, сменить его
         # и забрать учётную запись насовсем.
         now = datetime.utcnow()
+        if account.blocked_at is not None:
+            return jsonify({'message': 'Failure', 'error': 'blocked'}), 429
         if account.locked_until is not None and account.locked_until > now:
             return jsonify({'message': 'Failure', 'error': 'locked',
                             'retry_after': max(1, int(
@@ -3304,7 +3370,14 @@ def register_routes(app):
                 account.locked_until = now + delay
                 logging.warning('Смена пароля %r закрыта на %s после %d неудач',
                                 account.login, delay, account.failed_attempts)
+            if login_guard.should_block(account):
+                account.blocked_at = now
+                logging.warning('Учётка %r заблокирована на смене пароля: '
+                                '%d неудач подряд', account.login,
+                                account.failed_attempts)
             db.session.commit()
+            login_guard.record(account.login, 'wrong', 'change_password',
+                               account.employee_id)
             return jsonify({'message': 'Failure', 'error': 'wrong_password'}), 403
 
         problem = _password_problem(new_password, account.login)
@@ -3370,6 +3443,10 @@ def register_routes(app):
             'is_active': a.is_active,
             'failed_attempts': a.failed_attempts,
             'locked_seconds': locked_for(a.login),
+            'blocked': a.blocked_at is not None,
+            'code_expires_at': (a.code_expires_at.replace(
+                tzinfo=timezone.utc).isoformat()
+                if a.must_change_password and a.code_expires_at else None),
             'last_login_at': a.last_login_at.isoformat() if a.last_login_at else None,
         } for a in UserAccount.query.order_by(UserAccount.login).all()]
         never = sum(1 for r in rows if r['last_login_at'] is None)
@@ -3397,7 +3474,11 @@ def register_routes(app):
         account.is_active = True
         db.session.commit()
         logging.info('Password reset for %r by administrator', login)
-        return jsonify({'message': 'Success', 'temporary_password': temporary})
+        return jsonify({'message': 'Success', 'temporary_password': temporary,
+                        'expires_at': (account.code_expires_at.replace(
+                            tzinfo=timezone.utc).isoformat()
+                            if account.code_expires_at else None),
+                        'days': CODE_LIFETIME_DAYS})
 
     @app.route('/api/admin/accounts/issue-codes', methods=['POST'])
     @require_auth
@@ -6715,6 +6796,25 @@ def _seed_extra_accounts():
     if created:
         db.session.commit()
         logging.info('Заведено учётных записей: %d', created)
+
+
+def _start_code_clock():
+    """Срок выданным раньше паролям: неделя с выкладки.
+
+    Новые получают срок сами, при выдаче (models._stamp_code_expiry). У
+    выданных до этого срока не было вовсе: код из ОИТиС или табельный номер
+    действовал, пока человек не придумает свой, хоть год. Неделя — с этой
+    минуты, а не с выдачи: дату выдачи никто не записывал, и задним числом
+    это закрыло бы вход тем, кому код отдали вчера.
+    """
+    until = datetime.utcnow() + timedelta(days=CODE_LIFETIME_DAYS)
+    count = UserAccount.query.filter(
+        UserAccount.must_change_password.is_(True),
+        UserAccount.code_expires_at.is_(None)).update(
+        {UserAccount.code_expires_at: until}, synchronize_session=False)
+    db.session.commit()
+    logging.info('Выданным паролям поставлен срок до %s: %d учёток',
+                 until, count)
 
 
 def _force_password_change():
